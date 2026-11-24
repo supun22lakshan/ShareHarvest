@@ -1,0 +1,130 @@
+# ShareHarvest
+
+## Tagline
+
+**Share Surplus. Reduce Waste.**
+
+## Project Overview
+
+ShareHarvest is a full-stack MERN web application that connects food providers (restaurants, bakeries, cafes, hotels, supermarkets, and event organisers) with recipients (charities, community organisations, volunteers, and individuals) who can discover and reserve surplus food for timely pickup.
+
+## Key Features
+
+- **Responsive Landing Page:** Clear overview of the surplus food workflow and live community impact statistics.
+- **Live Impact Dashboard:** Real-time MongoDB aggregation showing available, reserved, and completed rescues.
+- **Create & Edit Listings:** Full frontend and backend validation (Sri Lankan phone number validation, future pickup timestamps, quantity & category checks).
+- **Search & Multi-Filter Discovery:** Instant keyword search alongside category, location, and status filtering.
+- **Enforced Status Lifecycle:** Strict `AVAILABLE → RESERVED → COLLECTED` workflow with automatic pickup-expiration detection.
+- **Provider Management Dashboard:** Summary metrics and quick actions to view, edit, mark collected, or delete listings.
+
+## Technology Stack
+
+- **Frontend:** React 18, Vite, React Router DOM, Axios, Custom Responsive CSS
+- **Backend:** Node.js, Express, Mongoose, CORS, dotenv
+- **Database:** MongoDB / MongoDB Atlas
+
+## Project Structure
+
+```text
+ShareHarvest/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── styles/
+│   │   └── utils/
+│   ├── .env.example
+│   ├── vercel.json
+│   └── package.json
+├── backend/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── seed/
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+├── .gitignore
+└── README.md
+```
+
+## Local Setup Instructions
+
+### 1. Backend Setup
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file inside `backend/` (using `backend/.env.example` as a guide):
+
+```env
+PORT=5001
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/shareharvest_db?retryWrites=true&w=majority
+CLIENT_URL=http://localhost:5173
+```
+
+*(Optional)* Seed sample listings into your database:
+
+```bash
+npm run seed
+```
+
+Start the backend server:
+
+```bash
+npm run dev
+```
+
+### 2. Frontend Setup
+
+Open a new terminal window:
+
+```bash
+cd frontend
+npm install
+```
+
+Create a `.env` file inside `frontend/` (using `frontend/.env.example` as a guide):
+
+```env
+VITE_API_URL=http://localhost:5001/api
+```
+
+Start the frontend development server:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+## Deployment Guide (Render + Vercel)
+
+### Step 1: Database (MongoDB Atlas)
+1. Create a free M0 cluster in **MongoDB Atlas**.
+2. Create a Database User under **Database Access** and copy the username & password.
+3. Under **Network Access**, allow access (`0.0.0.0/0` for cloud hosting).
+4. Copy your Node.js connection string and include `/shareharvest_db` before the query parameters.
+
+### Step 2: Backend Deployment (Render)
+1. Push the `ShareHarvest` folder to a new GitHub repository.
+2. Create a new **Web Service** on [Render](https://render.com) connected to your repository.
+3. Set **Root Directory** to `backend`.
+4. Set **Build Command** to `npm install` and **Start Command** to `npm start`.
+5. Add Environment Variables:
+   - `MONGO_URI` = your MongoDB Atlas connection string
+   - `CLIENT_URL` = your Vercel frontend URL (update this once Vercel is deployed)
+6. Deploy and verify `https://<your-render-service>.onrender.com/api/health`.
+
+### Step 3: Frontend Deployment (Vercel)
+1. Import the same GitHub repository into [Vercel](https://vercel.com).
+2. Set **Root Directory** to `frontend` (Framework Preset: **Vite**).
+3. Set **Build Command** to `npm run build` and **Output Directory** to `dist`.
+4. Add Environment Variable:
+   - `VITE_API_URL` = `https://<your-render-service>.onrender.com/api`
+5. Deploy, copy your live Vercel URL, and update `CLIENT_URL` in Render's environment variables.
