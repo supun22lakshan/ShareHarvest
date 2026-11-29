@@ -104,3 +104,70 @@ test("administrator cannot confirm a permanent ban with fewer than three distinc
     assert.equal(provider.accountStatus, "SUSPENDED");
   });
 });
+
+test("dismissing one report does not restore a provider while three reports remain", async () => {
+  let providerSaved = false;
+  const report = {
+    _id: validId,
+    providerId,
+    status: "OPEN",
+    save: async () => {},
+  };
+  const provider = {
+    _id: providerId,
+    role: "PROVIDER",
+    accountStatus: "SUSPENDED",
+    save: async () => { providerSaved = true; },
+  };
+  await withModelStubs([
+    [ProviderReport, {
+      findById: async () => report,
+      countDocuments: async () => 3,
+    }],
+    [User, { findById: async () => provider }],
+  ], async () => {
+    const res = response();
+    await reviewProviderReport({
+      params: { id: validId },
+      body: { decision: "DISMISS", note: "Insufficient evidence." },
+      user: { _id: reporterId, role: "ADMIN" },
+    }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(report.status, "DISMISSED");
+    assert.equal(provider.accountStatus, "SUSPENDED");
+    assert.equal(providerSaved, false);
+  });
+});
+
+test("dismissing a report restores a suspended provider when fewer than three remain", async () => {
+  let providerSaved = false;
+  const report = {
+    _id: validId,
+    providerId,
+    status: "OPEN",
+    save: async () => {},
+  };
+  const provider = {
+    _id: providerId,
+    role: "PROVIDER",
+    accountStatus: "SUSPENDED",
+    save: async () => { providerSaved = true; },
+  };
+  await withModelStubs([
+    [ProviderReport, {
+      findById: async () => report,
+      countDocuments: async () => 2,
+    }],
+    [User, { findById: async () => provider }],
+  ], async () => {
+    const res = response();
+    await reviewProviderReport({
+      params: { id: validId },
+      body: { decision: "DISMISS" },
+      user: { _id: reporterId, role: "ADMIN" },
+    }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(provider.accountStatus, "ACTIVE");
+    assert.equal(providerSaved, true);
+  });
+});
