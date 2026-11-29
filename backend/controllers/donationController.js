@@ -207,7 +207,7 @@ const updateDonationStatus = async (req, res) => {
 
   const donation = await Donation.findOneAndUpdate(
     filter,
-    { $set: { status } },
+    { $set: { status, ...(status === "RESERVED" ? { reservedBy: req.user._id } : {}) } },
     { new: true, runValidators: true }
   );
 
