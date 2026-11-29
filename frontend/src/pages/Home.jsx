@@ -43,7 +43,7 @@ export default function Home() {
           <div className="hero-photo-wrap">
             <img
               className="hero-photo"
-              src="https://images.unsplash.com/photo-1593113616828-6f22bca04804?auto=format&fit=crop&w=1100&q=85"
+              src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1100&q=85"
               alt="Volunteers packing donated food into bags for community distribution"
               fetchPriority="high"
             />
@@ -59,7 +59,7 @@ export default function Home() {
         <div className="container split-section">
           <div className="section-visual section-photo-visual">
             <img
-              src="https://images.unsplash.com/photo-1755599629285-91cc09a185c7?auto=format&fit=crop&w=1000&q=85"
+              src="https://images.unsplash.com/photo-1628717341663-0007b0ee2597?auto=format&fit=crop&w=1000&q=85"
               alt="Volunteers stacking food donation boxes ready for distribution"
               loading="lazy"
             />
