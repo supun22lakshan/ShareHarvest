@@ -1,11 +1,12 @@
 const User = require("../models/User");
 const { verifyToken } = require("../utils/tokens");
+const { readSessionCookie } = require("../utils/sessionCookie");
 
 const requireAuth = async (req, res, next) => {
   try {
-    const header = req.headers.authorization || "";
-    if (!header.startsWith("Bearer ")) return res.status(401).json({ success: false, message: "Please log in to continue." });
-    const payload = verifyToken(header.slice(7));
+    const token = readSessionCookie(req);
+    if (!token) return res.status(401).json({ success: false, message: "Please log in to continue." });
+    const payload = verifyToken(token);
     const user = await User.findById(payload.sub);
     if (!user || user.accountStatus !== "ACTIVE") return res.status(401).json({ success: false, message: "This account is unavailable. Please contact support." });
     req.user = user;
