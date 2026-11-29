@@ -17,7 +17,7 @@ ShareHarvest is a full-stack MERN web application that connects food providers (
 - **Enforced Status Lifecycle:** Strict `AVAILABLE → RESERVED → COLLECTED` workflow with automatic pickup-expiration detection.
 - **Provider Management Dashboard:** Summary metrics and quick actions to view, edit, mark collected, or delete listings.
 - **Role-Based Authentication:** Provider and recipient registration, secure password hashing, signed sessions, and protected API actions.
-- **Ownership & Privacy Controls:** Providers manage only their own listings; provider contact details are withheld from public listing responses.
+- **Ownership & Privacy Controls:** Providers manage only their own listings; provider contact details are withheld from public listing responses.\n- **Provider Safety Reports:** Recipient accounts can report a provider; three distinct reports trigger temporary suspension pending ADMIN review. Permanent bans require at least three reports and an administrator decision.\n- **Secure Sessions:** HttpOnly cookies, production Secure flag, SameSite=Lax, origin checks for state-changing browser requests, and a same-origin Vercel API proxy.
 
 ## Technology Stack
 
