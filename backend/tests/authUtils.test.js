@@ -1,0 +1,49 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+const { hashPassword, verifyPassword } = require("../utils/passwords");
+const { signToken, verifyToken } = require("../utils/tokens");
+
+const TEST_SECRET = "shareharvest-test-secret-at-least-32-characters-long";
+
+test("password hashes verify the original password only", async () => {
+  const password = "correct-horse-battery-staple";
+  const hash = await hashPassword(password);
+
+  assert.notEqual(hash, password);
+  assert.equal(await verifyPassword(password, hash), true);
+  assert.equal(await verifyPassword("a-different-password", hash), false);
+});
+
+test("password verification rejects malformed stored hashes", async () => {
+  assert.equal(await verifyPassword("anything", "not-a-valid-hash"), false);
+});
+
+test("signed access tokens contain the expected user subject", () => {
+  process.env.JWT_SECRET = TEST_SECRET;
+  const token = signToken({ _id: "507f1f77bcf86cd799439011", role: "PROVIDER" });
+  const payload = verifyToken(token);
+
+  assert.equal(payload.sub, "507f1f77bcf86cd799439011");
+  assert.equal(payload.role, "PROVIDER");
+  assert.ok(payload.exp > payload.iat);
+});
+
+test("tampered access tokens are rejected", () => {
+  process.env.JWT_SECRET = TEST_SECRET;
+  const token = signToken({ _id: "507f1f77bcf86cd799439011", role: "RECIPIENT" });
+  const [header, payload, signature] = token.split(".");
+  const replacement = signature[0] === "a" ? "b" : "a";
+
+  assert.throws(() => verifyToken(`${header}.${payload}.${replacement}${signature.slice(1)}`));
+});
+
+test("expired access tokens are rejected", () => {
+  process.env.JWT_SECRET = TEST_SECRET;
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ sub: "507f1f77bcf86cd799439011", iat: 1, exp: 2 })).toString("base64url");
+  const input = `${header}.${payload}`;
+  const signature = crypto.createHmac("sha256", TEST_SECRET).update(input).digest("base64url");
+
+  assert.throws(() => verifyToken(`${input}.${signature}`), /Expired or invalid token/);
+});
