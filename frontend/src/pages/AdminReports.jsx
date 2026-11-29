@@ -42,7 +42,7 @@ export default function AdminReports() {
   };
 
   return <div className="page">
-    <section className="page-header green-header compact"><div className="container"><span className="eyebrow light">ShareHarvest administration</span><h1>Provider report review</h1><p>Review user-submitted concerns and make a documented moderation decision.</p></div></section>
+    <section className="page-header green-header compact"><div className="container"><span className="eyebrow light">ShareHarvest administration</span><h1>Provider report review</h1><p>Review user-submitted concerns and make a documented moderation decision.</p><div className="admin-header-visual"><img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1000&q=85" alt="Food donation boxes being prepared for community distribution" /><span>Review with care. Protect the community.</span></div></div></section>
     <section className="container admin-review-content">
       <div className="admin-review-heading"><div><h2>Open reports</h2><p>Three distinct reports can temporarily suspend a provider while an administrator reviews the evidence.</p></div><button className="button button-secondary" onClick={loadReports} disabled={loading}>Refresh</button></div>
       {notice && <div className="message success-message" role="status">{notice}</div>}
