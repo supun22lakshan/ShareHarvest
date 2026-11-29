@@ -29,7 +29,9 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - Output directory: `dist`
 - Required environment variable:
   - `VITE_API_URL`: `/api` (Vercel proxies this path to the Render backend)
-- [ ] Confirm the API proxy and SPA fallback rewrites in `frontend/vercel.json` are active after deployment.
+- [ ] Confirm Vercel's **Automatically expose System Environment Variables** option is enabled so `VERCEL_ENV` is available.
+- [ ] Confirm Preview deployments route to the staging Render API and Production deployments route to the production Render API.
+- [ ] Confirm the SPA fallback rewrite is active after deployment.
 - [ ] Confirm Render's `CLIENT_URL` exactly matches the deployed frontend origin.
 
 ## Current application checks
