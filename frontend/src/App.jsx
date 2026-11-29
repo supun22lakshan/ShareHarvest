@@ -13,6 +13,7 @@ import EditDonation from "./pages/EditDonation";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
+import AdminReports from "./pages/AdminReports";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/donate" element={<ProtectedRoute roles={["PROVIDER"]}><DonateFood /></ProtectedRoute>} />
       <Route path="/manage" element={<ProtectedRoute roles={["PROVIDER"]}><ManageDonations /></ProtectedRoute>} />
+      <Route path="/admin/reports" element={<ProtectedRoute roles={["ADMIN"]}><AdminReports /></ProtectedRoute>} />
       <Route path="/edit/:id" element={<ProtectedRoute roles={["PROVIDER"]}><EditDonation /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes></main>
