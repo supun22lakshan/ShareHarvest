@@ -41,6 +41,10 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Run frontend unit tests
+        working-directory: frontend
+        run: npm test
+
       - name: Check Vercel configuration syntax
         working-directory: frontend
         run: node --check vercel.js
