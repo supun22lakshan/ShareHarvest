@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Donation = require("../models/Donation");
 
-const PHONE_PATTERN = /^(?:\+94|0)7\d{8}$/;
+const PHONE_PATTERN = /^07\\d{8}$/;
 const CATEGORIES = ["Bakery", "Prepared Meals", "Fruits & Vegetables", "Groceries", "Beverages", "Other"];
 const QUANTITY_UNITS = ["Items", "Packs", "Meals", "Kg", "Boxes", "Bags", "Bottles"];
 const EDITABLE_FIELDS = [
@@ -130,6 +130,7 @@ const updateDonation = async (req, res) => {
 
   if (Object.keys(req.body || {}).some((field) => !EDITABLE_FIELDS.includes(field))) return res.status(400).json({ success: false, message: "Request contains unsupported fields." });
   const nextValues = Object.fromEntries(EDITABLE_FIELDS.map((field) => [field, req.body[field] ?? donation[field]]));
+  if (!nextValues.expiresAt) nextValues.expiresAt = nextValues.availableUntil;
   const validationMessage = validateDonation(nextValues);
   if (validationMessage) return res.status(400).json({ success: false, message: validationMessage });
 
@@ -179,7 +180,7 @@ const updateDonationStatus = async (req, res) => {
 
   if (status === "RESERVED") {
     filter.availableUntil = { $gt: new Date() };
-    filter.expiresAt = { $gt: new Date() };
+    filter.$or = [{ expiresAt: { $gt: new Date() } }, { expiresAt: { $exists: false } }];
   }
 
   const donation = await Donation.findOneAndUpdate(
