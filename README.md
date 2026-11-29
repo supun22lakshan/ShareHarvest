@@ -16,11 +16,13 @@ ShareHarvest is a full-stack MERN web application that connects food providers (
 - **Search & Multi-Filter Discovery:** Instant keyword search alongside category, location, and status filtering.
 - **Enforced Status Lifecycle:** Strict `AVAILABLE → RESERVED → COLLECTED` workflow with automatic pickup-expiration detection.
 - **Provider Management Dashboard:** Summary metrics and quick actions to view, edit, mark collected, or delete listings.
+- **Role-Based Authentication:** Provider and recipient registration, secure password hashing, signed sessions, and protected API actions.
+- **Ownership & Privacy Controls:** Providers manage only their own listings; provider contact details are withheld from public listing responses.
 
 ## Technology Stack
 
 - **Frontend:** React 18, Vite, React Router DOM, Axios, Custom Responsive CSS
-- **Backend:** Node.js, Express, Mongoose, CORS, dotenv
+- **Backend:** Node.js, Express, Mongoose, CORS, dotenv, Node.js crypto (password hashing and signed tokens)
 - **Database:** MongoDB / MongoDB Atlas
 
 ## Project Structure
@@ -66,6 +68,7 @@ Create a `.env` file inside `backend/` (using `backend/.env.example` as a guide)
 PORT=5001
 MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/shareharvest_db?retryWrites=true&w=majority
 CLIENT_URL=http://localhost:5173
+JWT_SECRET=use-a-random-secret-at-least-32-characters-long
 ```
 
 *(Optional)* Seed sample listings into your database:
@@ -112,13 +115,14 @@ Open `http://localhost:5173` in your browser.
 4. Copy your Node.js connection string and include `/shareharvest_db` before the query parameters.
 
 ### Step 2: Backend Deployment (Render)
-1. Push the `ShareHarvest` folder to a new GitHub repository.
+1. Connect the existing ShareHarvest GitHub repository to Render.
 2. Create a new **Web Service** on [Render](https://render.com) connected to your repository.
 3. Set **Root Directory** to `backend`.
 4. Set **Build Command** to `npm install` and **Start Command** to `npm start`.
 5. Add Environment Variables:
    - `MONGO_URI` = your MongoDB Atlas connection string
    - `CLIENT_URL` = your Vercel frontend URL (update this once Vercel is deployed)
+   - `JWT_SECRET` = a private, randomly generated secret of at least 32 characters. Never commit this value or share it publicly.
 6. Deploy and verify `https://<your-render-service>.onrender.com/api/health`.
 
 ### Step 3: Frontend Deployment (Vercel)
