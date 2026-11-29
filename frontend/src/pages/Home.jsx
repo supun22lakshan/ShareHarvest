@@ -43,12 +43,12 @@ export default function Home() {
           <div className="hero-photo-wrap">
             <img
               className="hero-photo"
-              src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1100&q=85"
-              alt="Volunteers packing donated food into bags for community distribution"
+              src="https://images.pexels.com/photos/6995247/pexels-photo-6995247.jpeg?auto=compress&cs=tinysrgb&w=1100"
+              alt="Volunteers preparing and packing donated meals for community distribution"
               fetchPriority="high"
             />
             <div className="hero-photo-shade" />
-            <div className="hero-photo-caption"><span className="photo-caption-icon">↗</span><div><strong>Food shared with care.</strong><small>Surplus food prepared for community distribution.</small></div></div>
+            <div className="hero-photo-caption"><span className="photo-caption-icon">↗</span><div><strong>Meals prepared for sharing.</strong><small>Freshly prepared meals, packed and ready to be shared.</small></div></div>
             <div className="hero-photo-chip"><span>✓</span> Share more, waste less</div>
           </div>
         </div>
@@ -59,11 +59,11 @@ export default function Home() {
         <div className="container split-section">
           <div className="section-visual section-photo-visual">
             <img
-              src="https://images.unsplash.com/photo-1628717341663-0007b0ee2597?auto=format&fit=crop&w=1000&q=85"
-              alt="Volunteers stacking food donation boxes ready for distribution"
+              src="https://images.pexels.com/photos/6995215/pexels-photo-6995215.jpeg?auto=compress&cs=tinysrgb&w=1000"
+              alt="Volunteers preparing packed meal containers for donation"
               loading="lazy"
             />
-            <div className="section-photo-label"><strong>Ready to share</strong><span>Food for the community</span></div>
+            <div className="section-photo-label"><strong>Meals ready to share</strong><span>Good food reaching the community</span></div>
           </div>
           <div className="section-copy">
             <span className="eyebrow">A practical local solution</span>
