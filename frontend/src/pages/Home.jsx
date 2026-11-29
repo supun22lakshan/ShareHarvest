@@ -75,7 +75,13 @@ export default function Home() {
           <div className="section-heading centered"><span className="eyebrow">Built for two clear user groups</span><h2>Choose How You’ll Make an Impact</h2><p>Whether you have food to share or are looking to receive it, ShareHarvest keeps the next step simple.</p></div>
           <div className="audience-grid">
             <article className="audience-card provider-card">
-              <span className="audience-icon">🏪</span><div><span className="mini-label">Supply side</span><h3>Food Providers</h3><p className="examples">Restaurants, bakeries, cafes, hotels and shops</p><p>Post surplus food and manage your donations through a clear, reliable workflow.</p><Link className="text-link" to={user?.role === "PROVIDER" ? "/donate" : "/register"} state={!user ? { role: "PROVIDER" } : undefined}>Donate Food <span>→</span></Link></div>
+              <span className="audience-icon">🏪</span><div><span className="mini-label">Supply side</span><h3>Food Providers</h3><p className="examples">Restaurants, bakeries, cafes, hotels and shops</p><p>Post surplus food and manage your donations through a clear, reliable workflow.</p><Link
+                className="text-link"
+                to={user?.role === "PROVIDER" ? "/donate" : user?.role === "RECIPIENT" ? "/donations" : "/register"}
+                state={!user ? { role: "PROVIDER" } : undefined}
+              >
+                {user?.role === "RECIPIENT" ? "Find Food" : "Donate Food"} <span>→</span>
+              </Link></div>
             </article>
             <article className="audience-card recipient-card">
               <span className="audience-icon">🤝</span><div><span className="mini-label">Receiving side</span><h3>Customers / Recipients</h3><p className="examples">Charities, organisations, volunteers and individuals</p><p>Search available food and reserve a donation for pickup.</p><Link className="text-link" to="/donations">Find Food <span>→</span></Link></div>
