@@ -44,10 +44,10 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - [x] MongoDB-backed shared rate-limit counters and TTL index creation at startup.
 - [x] CI backend tests, syntax checks, and frontend production build.
 - [ ] Secure HttpOnly-cookie session and CSRF strategy. Current browser authentication stores bearer tokens in local storage; this remains a known production security trade-off.
-- [ ] Provider identity/verification process and admin moderation.
-- [ ] Fraud reporting workflow: three distinct reporters should trigger temporary suspension and pending admin review; only an authorized admin should confirm a permanent ban.
+- [ ] Provider identity/verification process (admin report moderation exists, but identity verification is not implemented).
+- [x] Fraud reporting workflow: unique recipient accounts can report a provider once; three distinct reports trigger temporary suspension pending admin review; only an ADMIN account can confirm a permanent ban or restore/dismiss the provider.
 - [ ] Safe reconciliation plan for legacy donations that have no `providerId`.
-- [ ] Automated API integration tests against an isolated test database.
+- [ ] Full API integration tests against an isolated test database. Current controller unit tests cover the three-report threshold and duplicate-report rejection.
 - [ ] Real-browser end-to-end checks on desktop and mobile.
 - [ ] Manual verification of CORS, login/register, logout, role access, donation create/edit/delete, reservation, collection, contact privacy, and expiry behavior on a staging deployment.
 
@@ -60,7 +60,7 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 5. Do not migrate or delete legacy donations without a verified backup and an ownership decision.
 6. Do not describe the application as fully production-ready until the unchecked security, moderation, migration, and end-to-end test items are completed.
 
-## Release sequence
+## Administrator provisioning\n\n- ADMIN is not available through public registration.\n- Create the first administrator using the one-time \\`npm run admin:create\\` command from the backend directory with \\`MONGO_URI\\`, \\`ADMIN_EMAIL\\`, \\`ADMIN_NAME\\`, and \\`ADMIN_PASSWORD\\` supplied privately as temporary environment variables.\n- Use a unique password of at least 14 characters. Do not place administrator credentials in source control, chat, deployment logs, or frontend environment variables. Remove temporary ADMIN_* values after provisioning.\n- The administrator signs in through the normal login page and is redirected to \\`/admin/reports\\`.\n\n## Release sequence
 
 1. Finish the unchecked application and security work on this development branch.
 2. Confirm the latest GitHub Actions run is green for the exact branch head.
