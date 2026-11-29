@@ -4,6 +4,8 @@ const cors = require("cors");
 const connectDatabase = require("./config/db");
 const donationRoutes = require("./routes/donationRoutes");
 const authRoutes = require("./routes/authRoutes");
+const reportRoutes = require("./routes/reportRoutes");
+const ProviderReport = require("./models/ProviderReport");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const RateLimitCounter = require("./models/RateLimitCounter");
 
@@ -29,11 +31,12 @@ app.use(express.json({ limit: "100kb" }));
 app.get("/api/health", (req, res) => res.json({ success: true, message: "ShareHarvest API is running." }));
 app.use("/api/auth", authRoutes);
 app.use("/api/donations", donationRoutes);
+app.use("/api/reports", reportRoutes);
 app.use((req, res) => res.status(404).json({ success: false, message: "API route not found." }));
 app.use(errorMiddleware);
 
 connectDatabase()
-  .then(() => RateLimitCounter.createIndexes())
+  .then(() => Promise.all([RateLimitCounter.createIndexes(), ProviderReport.createIndexes()]))
   .then(() => app.listen(port, () => console.log(`ShareHarvest API listening on port ${port}`)))
   .catch((error) => {
     console.error(`Database connection failed: ${error.message}`);
