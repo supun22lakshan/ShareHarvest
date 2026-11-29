@@ -1,15 +1,16 @@
 const User = require("../models/User");
 const { verifyToken } = require("../utils/tokens");
+const { readSessionCookie } = require("../utils/sessionCookie");
 
-// Public listing/detail routes remain accessible without an account. When a
-// valid bearer token is present, attach the active user for access-aware fields.
+// Public listing/detail routes remain accessible without an account. Attach the
+// active session user only when a valid HttpOnly cookie is present.
 const optionalAuth = async (req, res, next) => {
-  const header = req.headers.authorization || "";
-  if (!header.startsWith("Bearer ")) return next();
+  const token = readSessionCookie(req);
+  if (!token) return next();
 
   let payload;
   try {
-    payload = verifyToken(header.slice(7));
+    payload = verifyToken(token);
   } catch {
     return next();
   }
