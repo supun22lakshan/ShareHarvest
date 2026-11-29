@@ -13,6 +13,7 @@ const EDITABLE_FIELDS = [
   "location",
   "contactNumber",
   "availableUntil",
+  "expiresAt",
   "description",
 ];
 
@@ -25,6 +26,7 @@ const validateDonation = (values, requireAll = true) => {
     ["location", "Please enter a pickup location."],
     ["contactNumber", "Please enter a contact number."],
     ["availableUntil", "Please select when the food will be available until."],
+    ["expiresAt", "Please enter the food expiry date."],
     ["description", "Please enter a description."],
   ];
 
@@ -49,8 +51,8 @@ const validateDonation = (values, requireAll = true) => {
 
   if (values.category !== undefined && !CATEGORIES.includes(values.category)) return "Please select a valid food category.";
   if (values.quantityUnit !== undefined && !QUANTITY_UNITS.includes(values.quantityUnit)) return "Please select a valid quantity unit.";
-  if (values.quantity !== undefined && (!Number.isFinite(Number(values.quantity)) || Number(values.quantity) < 1)) {
-    return "Quantity must be at least 1.";
+  if (values.quantity !== undefined && (!Number.isInteger(Number(values.quantity)) || Number(values.quantity) < 1 || Number(values.quantity) > 100000)) {
+    return "Quantity must be a whole number between 1 and 100000.";
   }
   if (values.contactNumber !== undefined && !PHONE_PATTERN.test(String(values.contactNumber).replace(/[\s-]/g, ""))) {
     return "Please enter a valid Sri Lankan contact number.";
@@ -58,10 +60,17 @@ const validateDonation = (values, requireAll = true) => {
   if (values.description !== undefined && String(values.description).trim().length > 300) {
     return "Description cannot exceed 300 characters.";
   }
+  const now = new Date();
   if (values.availableUntil !== undefined) {
     const pickupTime = new Date(values.availableUntil);
     if (Number.isNaN(pickupTime.getTime())) return "Please enter a valid available-until time.";
-    if (pickupTime <= new Date()) return "Available-until time must be in the future.";
+    if (pickupTime <= now) return "Available-until time must be in the future.";
+  }
+  if (values.expiresAt !== undefined) {
+    const expiryTime = new Date(values.expiresAt);
+    if (Number.isNaN(expiryTime.getTime())) return "Please enter a valid food expiry date.";
+    if (expiryTime <= now) return "Food expiry date must be in the future.";
+    if (values.availableUntil !== undefined && expiryTime < new Date(values.availableUntil)) return "Pickup availability cannot continue beyond the food expiry date.";
   }
   return null;
 };
@@ -102,6 +111,7 @@ const getDonationById = async (req, res) => {
 };
 
 const createDonation = async (req, res) => {
+  if (Object.keys(req.body || {}).some((field) => !EDITABLE_FIELDS.includes(field))) return res.status(400).json({ success: false, message: "Request contains unsupported fields." });
   const validationMessage = validateDonation(req.body);
   if (validationMessage) return res.status(400).json({ success: false, message: validationMessage });
 
@@ -118,6 +128,7 @@ const updateDonation = async (req, res) => {
   const donation = await Donation.findById(req.params.id);
   if (!donation) return res.status(404).json({ success: false, message: "Donation not found." });
 
+  if (Object.keys(req.body || {}).some((field) => !EDITABLE_FIELDS.includes(field))) return res.status(400).json({ success: false, message: "Request contains unsupported fields." });
   const nextValues = Object.fromEntries(EDITABLE_FIELDS.map((field) => [field, req.body[field] ?? donation[field]]));
   const validationMessage = validateDonation(nextValues);
   if (validationMessage) return res.status(400).json({ success: false, message: validationMessage });
@@ -168,6 +179,7 @@ const updateDonationStatus = async (req, res) => {
 
   if (status === "RESERVED") {
     filter.availableUntil = { $gt: new Date() };
+    filter.expiresAt = { $gt: new Date() };
   }
 
   const donation = await Donation.findOneAndUpdate(
@@ -185,11 +197,11 @@ const updateDonationStatus = async (req, res) => {
     if (
       status === "RESERVED" &&
       existingDonation.status === "AVAILABLE" &&
-      existingDonation.availableUntil <= new Date()
+      (existingDonation.availableUntil <= new Date() || (existingDonation.expiresAt && existingDonation.expiresAt <= new Date()))
     ) {
       return res.status(409).json({
         success: false,
-        message: "Pickup time has passed. This donation cannot be reserved.",
+        message: "Pickup deadline or food expiry has passed. This donation cannot be reserved.",
       });
     }
 
