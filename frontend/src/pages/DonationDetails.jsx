@@ -53,7 +53,7 @@ export default function DonationDetails() {
             <div><span>⌖</span><p><small>Pickup location</small><strong>{donation.location}</strong></p></div>
             <div><span>◷</span><p><small>Pickup available until</small><strong>{formatDate(donation.availableUntil)}</strong></p></div>
             <div><span>⌛</span><p><small>Food expiry</small><strong>{formatDate(donation.expiresAt || donation.availableUntil)}</strong></p></div>
-            <div><span>☎</span><p><small>Contact number</small><strong>{donation.contactNumber}</strong></p></div>
+            <div><span>☎</span><p><small>Contact number</small><strong>{donation.contactNumber || "Available after reservation"}</strong></p></div>
             <div><span>▣</span><p><small>Date posted</small><strong>{formatDate(donation.createdAt)}</strong></p></div>
             <div><span>●</span><p><small>Current status</small><strong>{donation.status}</strong></p></div>
           </div></section>
