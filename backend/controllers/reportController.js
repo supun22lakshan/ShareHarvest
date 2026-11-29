@@ -100,6 +100,13 @@ const reviewProviderReport = async (req, res) => {
   }
 
   if (decision === "CONFIRM_BAN") {
+    const distinctReports = await ProviderReport.countDocuments({
+      providerId: provider._id,
+      status: { $in: ["OPEN", "CONFIRMED", "REVIEWED"] },
+    });
+    if (distinctReports < 3) {
+      return res.status(409).json({ success: false, message: "A permanent ban requires at least three distinct recipient reports and administrator review." });
+    }
     provider.accountStatus = "BANNED";
     await provider.save();
     report.status = "CONFIRMED";
