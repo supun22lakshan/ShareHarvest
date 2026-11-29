@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import StatCard from "../components/StatCard";
 import { getDonationStats } from "../services/api";
 
 const fallbackStats = { available: "—", reserved: "—", collected: "—", totalItemsRescued: "—" };
 
 export default function Home() {
+  const { user } = useAuth();
   const [stats, setStats] = useState(fallbackStats);
   const [statsError, setStatsError] = useState(false);
 
@@ -27,7 +29,13 @@ export default function Home() {
             <h1>Good Food Shouldn’t <span>Go to Waste.</span></h1>
             <p>ShareHarvest helps food providers share surplus food with charities, organisations, volunteers and individuals who can put it to good use.</p>
             <div className="hero-actions">
-              <Link className="button button-light button-large" to="/donate">Donate Surplus Food <span aria-hidden="true">→</span></Link>
+              <Link
+                className="button button-light button-large"
+                to={user?.role === "PROVIDER" ? "/donate" : user?.role === "RECIPIENT" ? "/donations" : "/register"}
+                state={!user ? { role: "PROVIDER" } : undefined}
+              >
+                {user?.role === "PROVIDER" ? "Donate Surplus Food" : user?.role === "RECIPIENT" ? "Find Available Food" : "Join as a Food Provider"} <span aria-hidden="true">→</span>
+              </Link>
               <Link className="button button-outline-light button-large" to="/donations">Find Available Food</Link>
             </div>
             <div className="hero-trust"><span>✓ Simple listings</span><span>✓ Direct pickup</span><span>✓ Built for Sri Lanka</span></div>
@@ -67,7 +75,7 @@ export default function Home() {
           <div className="section-heading centered"><span className="eyebrow">Built for two clear user groups</span><h2>Choose How You’ll Make an Impact</h2><p>Whether you have food to share or are looking to receive it, ShareHarvest keeps the next step simple.</p></div>
           <div className="audience-grid">
             <article className="audience-card provider-card">
-              <span className="audience-icon">🏪</span><div><span className="mini-label">Supply side</span><h3>Food Providers</h3><p className="examples">Restaurants, bakeries, cafes, hotels and shops</p><p>Post surplus food and manage your donations through a clear, reliable workflow.</p><Link className="text-link" to="/donate">Donate Food <span>→</span></Link></div>
+              <span className="audience-icon">🏪</span><div><span className="mini-label">Supply side</span><h3>Food Providers</h3><p className="examples">Restaurants, bakeries, cafes, hotels and shops</p><p>Post surplus food and manage your donations through a clear, reliable workflow.</p><Link className="text-link" to={user?.role === "PROVIDER" ? "/donate" : "/register"} state={!user ? { role: "PROVIDER" } : undefined}>Donate Food <span>→</span></Link></div>
             </article>
             <article className="audience-card recipient-card">
               <span className="audience-icon">🤝</span><div><span className="mini-label">Receiving side</span><h3>Customers / Recipients</h3><p className="examples">Charities, organisations, volunteers and individuals</p><p>Search available food and reserve a donation for pickup.</p><Link className="text-link" to="/donations">Find Food <span>→</span></Link></div>
