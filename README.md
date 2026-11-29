@@ -109,7 +109,7 @@ Open `http://localhost:5173` in your browser.
 ## Security Notes
 
 - Keep `MONGO_URI` and `JWT_SECRET` only in private environment settings; never commit real values.
-- Authentication currently uses signed bearer tokens stored in browser local storage. This is an MVP trade-off; before a broad public launch, evaluate a secure HttpOnly-cookie session with CSRF protection and verify browser compatibility for the chosen frontend/API hosting domains.
+- Authentication uses an HttpOnly, Secure-in-production, SameSite=Lax session cookie. State-changing browser requests are checked against configured origins, and Vercel proxies `/api` through the frontend origin so the cookie remains first-party. The UI stores only non-sensitive profile display data in local storage.
 - Login attempts are limited to 10 per IP per 15-minute window, and registration attempts to 5 per IP per hour. Counters are stored in MongoDB so limits are shared across API instances.
 - The API creates the rate-limit TTL index before accepting traffic. Keep MongoDB network access restricted to trusted sources where the hosting setup allows it.
 - Provider accounts are currently self-selected at registration; identity verification is not implemented. Recipient reporting and ADMIN-only moderation are implemented: three distinct recipient accounts reporting the same provider trigger temporary suspension, while only an administrator can confirm a permanent ban or restore/dismiss the provider. ADMIN accounts cannot be created through public registration; provision them privately with `npm run admin:create` from the backend directory and temporary environment variables.
@@ -140,7 +140,7 @@ Open `http://localhost:5173` in your browser.
 2. Set **Root Directory** to `frontend` (Framework Preset: **Vite**).
 3. Set **Build Command** to `npm run build` and **Output Directory** to `dist`.
 4. Add Environment Variable:
-   - `VITE_API_URL` = `https://<your-render-service>.onrender.com/api`
+   - `VITE_API_URL` = `/api` (the Vercel rewrite proxies requests to the Render API)
 5. Deploy, copy your live Vercel URL, and update `CLIENT_URL` in Render's environment variables.
 
  
