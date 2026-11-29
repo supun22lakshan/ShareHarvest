@@ -43,12 +43,12 @@ export default function Home() {
           <div className="hero-photo-wrap">
             <img
               className="hero-photo"
-              src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1100&q=85"
-              alt="Fresh, colourful food prepared for sharing"
+              src="https://images.unsplash.com/photo-1593113616828-6f22bca04804?auto=format&fit=crop&w=1100&q=85"
+              alt="Volunteers packing donated food into bags for community distribution"
               fetchPriority="high"
             />
             <div className="hero-photo-shade" />
-            <div className="hero-photo-caption"><span className="photo-caption-icon">↗</span><div><strong>Good food. Shared locally.</strong><small>Helping useful food reach the community.</small></div></div>
+            <div className="hero-photo-caption"><span className="photo-caption-icon">↗</span><div><strong>Food shared with care.</strong><small>Surplus food prepared for community distribution.</small></div></div>
             <div className="hero-photo-chip"><span>✓</span> Share more, waste less</div>
           </div>
         </div>
@@ -59,11 +59,11 @@ export default function Home() {
         <div className="container split-section">
           <div className="section-visual section-photo-visual">
             <img
-              src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85"
-              alt="Fresh vegetables and produce at a local food market"
+              src="https://images.unsplash.com/photo-1755599629285-91cc09a185c7?auto=format&fit=crop&w=1000&q=85"
+              alt="Volunteers stacking food donation boxes ready for distribution"
               loading="lazy"
             />
-            <div className="section-photo-label"><strong>Surplus today</strong><span>Support tomorrow</span></div>
+            <div className="section-photo-label"><strong>Ready to share</strong><span>Food for the community</span></div>
           </div>
           <div className="section-copy">
             <span className="eyebrow">A practical local solution</span>
