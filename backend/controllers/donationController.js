@@ -127,27 +127,69 @@ const deleteDonation = async (req, res) => {
 
 const updateDonationStatus = async (req, res) => {
   const { status } = req.body;
+
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(404).json({ success: false, message: "Donation not found." });
   }
-  const donation = await Donation.findById(req.params.id);
-  if (!donation) return res.status(404).json({ success: false, message: "Donation not found." });
 
-  const allowedNextStatus = { AVAILABLE: "RESERVED", RESERVED: "COLLECTED" }[donation.status];
-  if (status !== allowedNextStatus) {
+  // Perform the status transition in one database operation. The current status
+  // is part of the filter, so concurrent requests cannot both reserve the same
+  // AVAILABLE donation.
+  const allowedPreviousStatus = {
+    RESERVED: "AVAILABLE",
+    COLLECTED: "RESERVED",
+  }[status];
+
+  if (!allowedPreviousStatus) {
     return res.status(400).json({
       success: false,
-      message: `Cannot change status from ${donation.status} to ${status || "an empty status"}.`,
+      message: "Only AVAILABLE to RESERVED and RESERVED to COLLECTED transitions are allowed.",
     });
   }
-  if (donation.status === "AVAILABLE" && donation.availableUntil <= new Date()) {
-    return res.status(400).json({ success: false, message: "Pickup time has passed. This donation cannot be reserved." });
+
+  const filter = {
+    _id: req.params.id,
+    status: allowedPreviousStatus,
+  };
+
+  if (status === "RESERVED") {
+    filter.availableUntil = { $gt: new Date() };
   }
 
-  donation.status = status;
-  await donation.save();
-  const message = status === "RESERVED" ? "Donation reserved successfully." : "Donation marked as collected.";
-  res.json({ success: true, message, data: donation });
+  const donation = await Donation.findOneAndUpdate(
+    filter,
+    { $set: { status } },
+    { new: true, runValidators: true }
+  );
+
+  if (!donation) {
+    const existingDonation = await Donation.findById(req.params.id);
+    if (!existingDonation) {
+      return res.status(404).json({ success: false, message: "Donation not found." });
+    }
+
+    if (
+      status === "RESERVED" &&
+      existingDonation.status === "AVAILABLE" &&
+      existingDonation.availableUntil <= new Date()
+    ) {
+      return res.status(409).json({
+        success: false,
+        message: "Pickup time has passed. This donation cannot be reserved.",
+      });
+    }
+
+    return res.status(409).json({
+      success: false,
+      message: "This donation has already changed status. Refresh the listing and try again.",
+    });
+  }
+
+  const message = status === "RESERVED"
+    ? "Donation reserved successfully."
+    : "Donation marked as collected.";
+
+  return res.json({ success: true, message, data: donation });
 };
 
 module.exports = {
