@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const Donation = require("../models/Donation");
 const ProviderReport = require("../models/ProviderReport");
 const User = require("../models/User");
-const { createProviderReport } = require("../controllers/reportController");
+const { createProviderReport, reviewProviderReport } = require("../controllers/reportController");
 
 const validId = "507f1f77bcf86cd799439011";
 const providerId = "507f1f77bcf86cd799439012";
@@ -70,4 +70,37 @@ test("provider reports enforce one report per reporter and provider", () => {
   assert.ok(indexes.some(([keys, options]) =>
     keys.providerId === 1 && keys.reporterId === 1 && options.unique === true
   ));
+});
+
+test("administrator cannot confirm a permanent ban with fewer than three distinct reports", async () => {
+  let providerSaved = false;
+  const report = {
+    _id: validId,
+    providerId,
+    status: "OPEN",
+    save: async () => {},
+  };
+  const provider = {
+    _id: providerId,
+    role: "PROVIDER",
+    accountStatus: "SUSPENDED",
+    save: async () => { providerSaved = true; },
+  };
+  await withModelStubs([
+    [ProviderReport, {
+      findById: async () => report,
+      countDocuments: async () => 2,
+    }],
+    [User, { findById: async () => provider }],
+  ], async () => {
+    const res = response();
+    await reviewProviderReport({
+      params: { id: validId },
+      body: { decision: "CONFIRM_BAN" },
+      user: { _id: reporterId, role: "ADMIN" },
+    }, res);
+    assert.equal(res.statusCode, 409);
+    assert.equal(providerSaved, false);
+    assert.equal(provider.accountStatus, "SUSPENDED");
+  });
 });
