@@ -38,6 +38,7 @@ export function AuthProvider({ children }) {
   };
   const logout = async () => {
     try { await api.post("/auth/logout"); }
+    catch { /* Clear the local UI even if the network is unavailable. */ }
     finally {
       localStorage.removeItem("shareharvest_token");
       localStorage.removeItem("shareharvest_user");
