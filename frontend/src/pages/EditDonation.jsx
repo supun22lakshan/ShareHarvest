@@ -14,10 +14,19 @@ export default function EditDonation() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getDonationById(id).then(({ data }) => {
-      const item = data.data;
-      setValues({ providerName: item.providerName, foodName: item.foodName, category: item.category, quantity: item.quantity, quantityUnit: item.quantityUnit, location: item.location, contactNumber: item.contactNumber, availableUntil: toDateTimeLocal(item.availableUntil), expiresAt: toDateTimeLocal(item.expiresAt || item.availableUntil), description: item.description });
-    }).catch((err) => setError(getApiError(err, "Donation not found."))).finally(() => setLoading(false));
+    let active = true;
+    setLoading(true);
+    setValues(null);
+    setError("");
+    getDonationById(id)
+      .then(({ data }) => {
+        if (!active) return;
+        const item = data.data;
+        setValues({ providerName: item.providerName, foodName: item.foodName, category: item.category, quantity: item.quantity, quantityUnit: item.quantityUnit, location: item.location, contactNumber: item.contactNumber, availableUntil: toDateTimeLocal(item.availableUntil), expiresAt: toDateTimeLocal(item.expiresAt || item.availableUntil), description: item.description });
+      })
+      .catch((err) => { if (active) setError(getApiError(err, "Donation not found.")); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [id]);
 
   const submit = async (formValues) => {
