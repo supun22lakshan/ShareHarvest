@@ -116,16 +116,25 @@ const reviewProviderReport = async (req, res) => {
     report.status = "REVIEWED";
   } else {
     report.status = "DISMISSED";
-    if (provider.accountStatus === "SUSPENDED") {
-      provider.accountStatus = "ACTIVE";
-      await provider.save();
-    }
   }
 
   report.reviewedBy = req.user._id;
   report.reviewedAt = new Date();
   report.reviewNote = note.trim();
   await report.save();
+
+  // Dismissing one report must not restore an account while three or more
+  // distinct, non-dismissed reports still remain under review.
+  if (decision === "DISMISS" && provider.accountStatus === "SUSPENDED") {
+    const remainingReports = await ProviderReport.countDocuments({
+      providerId: provider._id,
+      status: { $in: ["OPEN", "CONFIRMED", "REVIEWED"] },
+    });
+    if (remainingReports < 3) {
+      provider.accountStatus = "ACTIVE";
+      await provider.save();
+    }
+  }
 
   return res.json({
     success: true,
