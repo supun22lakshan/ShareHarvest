@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const { hashPassword, verifyPassword } = require("../utils/passwords");
 const { signToken } = require("../utils/tokens");
+const { setSessionCookie, clearSessionCookie } = require("../utils/sessionCookie");
 
 const publicUser = (user) => ({ id: user._id, name: user.name, email: user.email, role: user.role });
 
@@ -18,7 +19,8 @@ const register = async (req, res) => {
   try {
     const passwordHash = await hashPassword(password);
     const user = await User.create({ name, email, passwordHash, role });
-    return res.status(201).json({ success: true, message: "Account created successfully.", data: { user: publicUser(user), token: signToken(user) } });
+    setSessionCookie(res, signToken(user));
+    return res.status(201).json({ success: true, message: "Account created successfully.", data: { user: publicUser(user) } });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ success: false, message: "An account with this email already exists." });
     throw error;
@@ -37,9 +39,15 @@ const login = async (req, res) => {
   if (!valid) return res.status(401).json({ success: false, message: "Email or password is incorrect." });
   if (user.accountStatus !== "ACTIVE") return res.status(403).json({ success: false, message: "This account is unavailable. Please contact support." });
 
-  return res.json({ success: true, message: "Logged in successfully.", data: { user: publicUser(user), token: signToken(user) } });
+  setSessionCookie(res, signToken(user));
+  return res.json({ success: true, message: "Logged in successfully.", data: { user: publicUser(user) } });
 };
 
 const getMe = (req, res) => res.json({ success: true, data: { user: publicUser(req.user) } });
 
-module.exports = { register, login, getMe };
+const logout = (req, res) => {
+  clearSessionCookie(res);
+  return res.json({ success: true, message: "Logged out successfully." });
+};
+
+module.exports = { register, login, getMe, logout };
