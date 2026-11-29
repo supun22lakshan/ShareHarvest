@@ -5,13 +5,10 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || defaultBaseUrl,
   headers: { "Content-Type": "application/json" },
   timeout: 10000,
+  withCredentials: true,
 });
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("shareharvest_token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
+// Authentication is carried by the HttpOnly session cookie, never JavaScript storage.
 
 export const getDonations = () => api.get("/donations");
 export const getMyDonations = () => api.get("/donations/mine");
