@@ -10,7 +10,7 @@ const providerReportSchema = new mongoose.Schema({
     enum: ["FRAUD", "MISLEADING_LISTING", "UNSAFE_FOOD", "NO_SHOW", "HARASSMENT", "OTHER"],
   },
   details: { type: String, trim: true, maxlength: 1000, default: "" },
-  status: { type: String, enum: ["OPEN", "DISMISSED", "CONFIRMED"], default: "OPEN", index: true },
+  status: { type: String, enum: ["OPEN", "DISMISSED", "CONFIRMED", "REVIEWED"], default: "OPEN", index: true },
   reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   reviewedAt: { type: Date, default: null },
   reviewNote: { type: String, trim: true, maxlength: 1000, default: "" },
