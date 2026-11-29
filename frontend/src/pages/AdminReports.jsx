@@ -26,7 +26,7 @@ export default function AdminReports() {
     const labels = {
       CONFIRM_BAN: "permanently ban this provider",
       RESTORE: "restore this provider account",
-      DISMISS: "dismiss this report and restore the provider if suspended",
+      DISMISS: "dismiss this report",
     };
     if (!window.confirm(`Are you sure you want to ${labels[decision]}?`)) return;
     setBusyId(reportId); setError(""); setNotice("");
