@@ -21,6 +21,7 @@ export const updateDonation = (id, data) => api.put(`/donations/${id}`, data);
 export const deleteDonation = (id) => api.delete(`/donations/${id}`);
 export const updateDonationStatus = (id, status) => api.patch(`/donations/${id}/status`, { status });
 export const getDonationStats = () => api.get("/donations/stats/summary");
+export const createProviderReport = (data) => api.post("/reports", data);
 export const getApiError = (error, fallback = "Something went wrong. Please try again.") =>
   error.response?.data?.message || (error.code === "ECONNABORTED" ? "The server took too long to respond." : fallback);
 
