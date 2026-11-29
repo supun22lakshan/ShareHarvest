@@ -144,7 +144,7 @@ Open `http://localhost:5173` in your browser.
 2. Set **Root Directory** to `frontend` (Framework Preset: **Vite**).
 3. Set **Build Command** to `npm run build` and **Output Directory** to `dist`.
 4. Confirm Vercel's **Automatically expose System Environment Variables** option is enabled so `VERCEL_ENV` is available during configuration.
-5. The `frontend/vercel.js` configuration routes Preview deployments to the staging Render API and Production deployments to the production Render API. Unknown environments fail closed to staging.
+5. The `frontend/vercel.ts` configuration routes Preview deployments to the staging Render API and Production deployments to the production Render API. Unknown environments fail closed to staging.
 6. Deploy, copy the production Vercel URL, and update `CLIENT_URL` in the production Render environment. Set the staging Render service's `CLIENT_URL` to the stable preview origin and add any additional preview origins to `ALLOWED_ORIGINS`.
 
  
