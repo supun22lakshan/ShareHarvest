@@ -39,7 +39,7 @@ ShareHarvest/
 │   │   ├── styles/
 │   │   └── utils/
 │   ├── .env.example
-│   ├── vercel.js
+│   ├── vercel.ts
 │   └── package.json
 ├── backend/
 │   ├── config/
