@@ -17,7 +17,7 @@ export const toDateTimeLocal = (dateValue) => {
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 };
 
-export const isExpired = (donation) => donation.status === "AVAILABLE" && new Date(donation.availableUntil) <= new Date();
+export const isExpired = (donation) => donation.status === "AVAILABLE" && (new Date(donation.availableUntil) <= new Date() || (donation.expiresAt && new Date(donation.expiresAt) <= new Date()));
 
 export const getCategoryIcon = (category) =>
   ({
@@ -38,6 +38,7 @@ export const initialFormValues = {
   location: "",
   contactNumber: "",
   availableUntil: "",
+  expiresAt: "",
   description: "",
 };
 
@@ -48,7 +49,7 @@ export const validateDonationForm = (values) => {
   if (!values.foodName.trim()) errors.foodName = "Please enter the food name.";
   else if (values.foodName.trim().length > 100) errors.foodName = "Food name cannot exceed 100 characters.";
   if (!values.category) errors.category = "Please select a food category.";
-  if (!values.quantity || Number(values.quantity) < 1) errors.quantity = "Quantity must be at least 1.";
+  if (!values.quantity || !Number.isInteger(Number(values.quantity)) || Number(values.quantity) < 1 || Number(values.quantity) > 100000) errors.quantity = "Enter a whole number between 1 and 100000.";
   if (!values.quantityUnit) errors.quantityUnit = "Please select a quantity unit.";
   if (!values.location.trim()) errors.location = "Please enter a pickup location.";
   else if (values.location.trim().length > 150) errors.location = "Pickup location cannot exceed 150 characters.";
@@ -56,7 +57,10 @@ export const validateDonationForm = (values) => {
     errors.contactNumber = "Please enter a valid Sri Lankan contact number.";
   }
   if (!values.availableUntil) errors.availableUntil = "Please select when the food will be available until.";
-  else if (new Date(values.availableUntil) <= new Date()) errors.availableUntil = "Available-until time must be in the future.";
+  else if (Number.isNaN(new Date(values.availableUntil).getTime()) || new Date(values.availableUntil) <= new Date()) errors.availableUntil = "Available-until time must be in the future.";
+  if (!values.expiresAt) errors.expiresAt = "Please enter the food expiry date.";
+  else if (Number.isNaN(new Date(values.expiresAt).getTime()) || new Date(values.expiresAt) <= new Date()) errors.expiresAt = "Food expiry date must be in the future.";
+  else if (values.availableUntil && new Date(values.availableUntil) > new Date(values.expiresAt)) errors.expiresAt = "Pickup must end before the food expiry date.";
   if (!values.description.trim()) errors.description = "Please enter a description.";
   else if (values.description.trim().length > 300) errors.description = "Description cannot exceed 300 characters.";
   return errors;
