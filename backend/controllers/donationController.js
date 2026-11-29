@@ -145,8 +145,9 @@ const updateDonation = async (req, res) => {
   if (validationMessage) return res.status(400).json({ success: false, message: validationMessage });
 
   EDITABLE_FIELDS.forEach((field) => {
-    if (req.body[field] !== undefined) donation[field] = req.body[field];
+    if (field !== "providerName" && req.body[field] !== undefined) donation[field] = req.body[field];
   });
+  donation.providerName = req.user.name;
   
   await donation.save();
   res.json({ success: true, message: "Donation updated successfully.", data: donation });
@@ -201,6 +202,7 @@ const updateDonationStatus = async (req, res) => {
   if (status === "RESERVED") {
     filter.availableUntil = { $gt: new Date() };
     filter.$or = [{ expiresAt: { $gt: new Date() } }, { expiresAt: { $exists: false } }];
+    filter.providerId = { $ne: req.user._id };
   }
 
   const donation = await Donation.findOneAndUpdate(
