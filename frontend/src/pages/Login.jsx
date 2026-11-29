@@ -16,7 +16,7 @@ export default function Login() {
     event.preventDefault(); setBusy(true); setError("");
     try {
       const user = await login(values);
-      navigate(location.state?.from?.pathname || (user.role === "PROVIDER" ? "/manage" : "/donations"), { replace: true });
+      navigate(location.state?.from?.pathname || (user.role === "ADMIN" ? "/admin/reports" : user.role === "PROVIDER" ? "/manage" : "/donations"), { replace: true });
     } catch (err) { setError(getApiError(err, "Unable to log in. Please try again.")); }
     finally { setBusy(false); }
   };
