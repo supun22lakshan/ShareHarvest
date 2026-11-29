@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import ConfirmDialog from "../components/ConfirmDialog";
 import LoadingSpinner from "../components/LoadingSpinner";
 import StatusBadge from "../components/StatusBadge";
-import { getApiError, getDonationById, updateDonationStatus } from "../services/api";
+import { createProviderReport, getApiError, getDonationById, updateDonationStatus } from "../services/api";
 import { formatDate, getCategoryIcon, isExpired } from "../utils/helpers";
 
 export default function DonationDetails() {
@@ -17,10 +17,26 @@ export default function DonationDetails() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState(location.state?.message || "");
+  const [reportReason, setReportReason] = useState("FRAUD");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reporting, setReporting] = useState(false);
+  const [reportSubmitted, setReportSubmitted] = useState(false);
 
   useEffect(() => {
     getDonationById(id).then(({ data }) => setDonation(data.data)).catch((err) => setError(getApiError(err, "Donation not found."))).finally(() => setLoading(false));
   }, [id]);
+
+  const submitProviderReport = async (event) => {
+    event.preventDefault();
+    setReporting(true); setError("");
+    try {
+      const { data } = await createProviderReport({ donationId: id, reason: reportReason, details: reportDetails });
+      setMessage(data.message);
+      setReportSubmitted(true);
+      setReportDetails("");
+    } catch (err) { setError(getApiError(err)); }
+    finally { setReporting(false); }
+  };
 
   const reserveDonation = async () => {
     setUpdating(true); setError("");
