@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CATEGORIES, QUANTITY_UNITS, validateDonationForm } from "../utils/helpers";
+import { CATEGORIES, QUANTITY_UNITS, toDateTimeLocal, validateDonationForm } from "../utils/helpers";
 
 export default function DonationForm({ initialValues, submitText, submitting, serverError, onSubmit, onCancel }) {
   const [values, setValues] = useState(initialValues);
@@ -20,7 +20,12 @@ export default function DonationForm({ initialValues, submitText, submitting, se
       document.querySelector(`[name="${Object.keys(nextErrors)[0]}"]`)?.focus();
       return;
     }
-    onSubmit({ ...values, quantity: Number(values.quantity) });
+    onSubmit({
+      ...values,
+      quantity: Number(values.quantity),
+      availableUntil: new Date(values.availableUntil).toISOString(),
+      expiresAt: new Date(values.expiresAt).toISOString(),
+    });
   };
 
   const field = (name, label, control) => (
@@ -49,7 +54,7 @@ export default function DonationForm({ initialValues, submitText, submitting, se
       <div className="form-section-heading"><span>3</span><div><h2>Pickup details</h2><p>Help recipients plan a timely collection.</p></div></div>
       <div className="form-grid">
         {field("location", "Pickup Location", <input id="location" name="location" value={values.location} onChange={updateValue} placeholder="e.g. Colombo" />)}
-        {field("availableUntil", "Available Until", <input id="availableUntil" name="availableUntil" type="datetime-local" min={new Date().toISOString().slice(0, 16)} value={values.availableUntil} onChange={updateValue}/>)}
+        {field("availableUntil", "Available Until", <input id="availableUntil" name="availableUntil" type="datetime-local" min={toDateTimeLocal(new Date())} value={values.availableUntil} onChange={updateValue}/>)}
         {field("expiresAt", "Food Expiry Date", <input id="expiresAt" name="expiresAt" type="datetime-local" min={new Date().toISOString().slice(0, 16)} value={values.expiresAt} onChange={updateValue}/>)}
         <div className="form-group full-width">
           <label htmlFor="description">Description <span aria-hidden="true">*</span></label>
