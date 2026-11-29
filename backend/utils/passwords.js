@@ -10,7 +10,7 @@ const hashPassword = async (password) => {
 
 const verifyPassword = async (password, storedHash) => {
   const [salt, key] = String(storedHash || "").split(":");
-  if (!salt || !key) return false;
+  if (!/^[a-f0-9]{32}$/i.test(salt) || !/^[a-f0-9]{128}$/i.test(key)) return false;
   const expected = Buffer.from(key, "hex");
   const actual = await scrypt(password, salt, expected.length);
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
