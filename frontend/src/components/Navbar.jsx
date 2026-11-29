@@ -16,6 +16,7 @@ export default function Navbar() {
     <div className={`nav-links ${open ? "open" : ""}`} id="main-menu">
       <NavLink to="/" onClick={closeMenu} className={({ isActive }) => isActive ? "active" : ""}>Home</NavLink>
       <NavLink to="/donations" onClick={closeMenu} className={({ isActive }) => isActive ? "active" : ""}>Find Food</NavLink>
+      {user?.role === "ADMIN" && <NavLink to="/admin/reports" onClick={closeMenu} className={({ isActive }) => isActive ? "active" : ""}>Admin Review</NavLink>}
       {user?.role === "PROVIDER" && <>
         <NavLink to="/manage" onClick={closeMenu} className={({ isActive }) => isActive ? "active" : ""}>Manage Donations</NavLink>
         <NavLink to="/donate" onClick={closeMenu} className={`nav-cta ${location.pathname === "/donate" ? "active" : ""}`}>Donate Food</NavLink>
