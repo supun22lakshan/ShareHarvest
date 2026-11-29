@@ -28,7 +28,9 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
-  if (!email || !password) return res.status(400).json({ success: false, message: "Email and password are required." });
+  if (!email || email.length > 254 || !password || password.length > 128) {
+    return res.status(400).json({ success: false, message: "Please enter valid login details." });
+  }
 
   const user = await User.findOne({ email }).select("+passwordHash");
   const valid = user && await verifyPassword(password, user.passwordHash);
