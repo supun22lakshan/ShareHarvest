@@ -11,6 +11,8 @@ export const formatDate = (dateValue) =>
     minute: "2-digit",
   }).format(new Date(dateValue));
 
+export const toIsoDateTime = (localDateTime) => new Date(localDateTime).toISOString();
+
 export const toDateTimeLocal = (dateValue) => {
   const date = new Date(dateValue);
   const offset = date.getTimezoneOffset() * 60_000;
