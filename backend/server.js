@@ -5,6 +5,7 @@ const connectDatabase = require("./config/db");
 const donationRoutes = require("./routes/donationRoutes");
 const authRoutes = require("./routes/authRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
+const RateLimitCounter = require("./models/RateLimitCounter");
 
 const app = express();
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -32,6 +33,7 @@ app.use((req, res) => res.status(404).json({ success: false, message: "API route
 app.use(errorMiddleware);
 
 connectDatabase()
+  .then(() => RateLimitCounter.createIndexes())
   .then(() => app.listen(port, () => console.log(`ShareHarvest API listening on port ${port}`)))
   .catch((error) => {
     console.error(`Database connection failed: ${error.message}`);
