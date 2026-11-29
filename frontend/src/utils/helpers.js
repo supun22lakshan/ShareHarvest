@@ -44,11 +44,14 @@ export const initialFormValues = {
 export const validateDonationForm = (values) => {
   const errors = {};
   if (!values.providerName.trim()) errors.providerName = "Please enter the food provider name.";
+  else if (values.providerName.trim().length > 80) errors.providerName = "Provider name cannot exceed 80 characters.";
   if (!values.foodName.trim()) errors.foodName = "Please enter the food name.";
+  else if (values.foodName.trim().length > 100) errors.foodName = "Food name cannot exceed 100 characters.";
   if (!values.category) errors.category = "Please select a food category.";
   if (!values.quantity || Number(values.quantity) < 1) errors.quantity = "Quantity must be at least 1.";
   if (!values.quantityUnit) errors.quantityUnit = "Please select a quantity unit.";
   if (!values.location.trim()) errors.location = "Please enter a pickup location.";
+  else if (values.location.trim().length > 150) errors.location = "Pickup location cannot exceed 150 characters.";
   if (!/^(?:\+94|0)7\d{8}$/.test(values.contactNumber.replace(/[\s-]/g, ""))) {
     errors.contactNumber = "Please enter a valid Sri Lankan contact number.";
   }
