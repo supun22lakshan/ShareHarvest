@@ -1,20 +1,18 @@
 const express = require("express");
 const asyncHandler = require("../middleware/asyncHandler");
+const { requireAuth, allowRoles } = require("../middleware/authMiddleware");
 const {
-  getDonations,
-  getDonationStats,
-  getDonationById,
-  createDonation,
-  updateDonation,
-  deleteDonation,
-  updateDonationStatus,
+  getDonations, getDonationStats, getDonationById, createDonation,
+  updateDonation, deleteDonation, updateDonationStatus, getMyDonations,
 } = require("../controllers/donationController");
 
 const router = express.Router();
-
 router.get("/stats/summary", asyncHandler(getDonationStats));
-router.route("/").get(asyncHandler(getDonations)).post(asyncHandler(createDonation));
-router.route("/:id").get(asyncHandler(getDonationById)).put(asyncHandler(updateDonation)).delete(asyncHandler(deleteDonation));
-router.patch("/:id/status", asyncHandler(updateDonationStatus));
+router.get("/mine", requireAuth, allowRoles("PROVIDER"), asyncHandler(getMyDonations));
+router.route("/").get(asyncHandler(getDonations)).post(requireAuth, allowRoles("PROVIDER"), asyncHandler(createDonation));
+router.route("/:id").get(asyncHandler(getDonationById))
+  .put(requireAuth, allowRoles("PROVIDER"), asyncHandler(updateDonation))
+  .delete(requireAuth, allowRoles("PROVIDER"), asyncHandler(deleteDonation));
+router.patch("/:id/status", requireAuth, asyncHandler(updateDonationStatus));
 
 module.exports = router;
