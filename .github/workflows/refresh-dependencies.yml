@@ -1,0 +1,85 @@
+name: Refresh dependency lockfiles
+
+on:
+  push:
+    branches:
+      - feature/user-authentication
+    paths:
+      - ".github/refresh-dependencies.trigger"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Refresh backend lockfile
+        working-directory: backend
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Refresh frontend lockfile
+        working-directory: frontend
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Commit refreshed lockfiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/package-lock.json frontend/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfiles are already current."
+          else
+            git commit -m "Refresh dependency lockfiles"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Audit backend dependencies
+        working-directory: backend
+        run: npm audit --audit-level=high
+
+      - name: Run backend tests
+        working-directory: backend
+        run: npm test
+
+      - name: Check backend JavaScript syntax
+        working-directory: backend
+        run: find . -path ./node_modules -prune -o -name "*.js" -print0 | xargs -0 -n1 node --check
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Audit frontend dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Check Vercel configuration syntax
+        working-directory: frontend
+        run: node --check vercel.js
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
