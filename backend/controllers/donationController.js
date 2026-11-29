@@ -77,7 +77,14 @@ const validateDonation = (values, requireAll = true) => {
 
 const getDonations = async (req, res) => {
   const donations = await Donation.find().sort({ createdAt: -1 });
-  res.json({ success: true, data: donations });
+  // Contact details are private; they are only returned by authorized detail
+  // and provider-management endpoints.
+  const publicDonations = donations.map((donation) => {
+    const item = donation.toObject();
+    delete item.contactNumber;
+    return item;
+  });
+  res.json({ success: true, data: publicDonations });
 };
 
 const getMyDonations = async (req, res) => {
@@ -112,7 +119,13 @@ const getDonationById = async (req, res) => {
   }
   const donation = await Donation.findById(req.params.id);
   if (!donation) return res.status(404).json({ success: false, message: "Donation not found." });
-  res.json({ success: true, data: donation });
+
+  const item = donation.toObject();
+  const isProvider = req.user && donation.providerId && String(donation.providerId) === String(req.user._id);
+  const isReservedRecipient = req.user && donation.reservedBy && String(donation.reservedBy) === String(req.user._id);
+  if (!isProvider && !isReservedRecipient) delete item.contactNumber;
+
+  res.json({ success: true, data: item });
 };
 
 const createDonation = async (req, res) => {
