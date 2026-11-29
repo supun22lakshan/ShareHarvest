@@ -109,9 +109,12 @@ Open `http://localhost:5173` in your browser.
 ## Security Notes
 
 - Keep `MONGO_URI` and `JWT_SECRET` only in private environment settings; never commit real values.
-- Authentication currently uses bearer tokens in browser storage. For a production-grade deployment, consider migrating to secure, HttpOnly cookies with an appropriate CSRF strategy.
-- Add distributed login and registration rate limiting before opening account creation to public traffic.
-- Restrict database network access to trusted sources where the hosting setup allows it.
+- Authentication currently uses signed bearer tokens stored in browser local storage. This is an MVP trade-off; before a broad public launch, evaluate a secure HttpOnly-cookie session with CSRF protection and verify browser compatibility for the chosen frontend/API hosting domains.
+- Login attempts are limited to 10 per IP per 15-minute window, and registration attempts to 5 per IP per hour. Counters are stored in MongoDB so limits are shared across API instances.
+- The API creates the rate-limit TTL index before accepting traffic. Keep MongoDB network access restricted to trusted sources where the hosting setup allows it.
+- Provider accounts are currently self-selected at registration. Provider verification, admin moderation, and the planned three-distinct-reporter fraud workflow are not implemented yet.
+- Existing donation records without a `providerId` are legacy records and cannot be edited or deleted by newly registered provider accounts. Do not assign these records automatically to an arbitrary user; reconcile ownership before migration.
+- The CI workflow currently checks backend unit tests, JavaScript syntax, and the frontend production build. Real-browser and end-to-end tests are still required before a public production launch.
 
 ## Deployment Guide (Render + Vercel)
 
