@@ -81,6 +81,7 @@ const getDonations = async (req, res) => {
   // and provider-management endpoints.
   const publicDonations = donations.map((donation) => {
     const item = donation.toObject();
+    item.providerAccountLinked = Boolean(donation.providerId);
     delete item.contactNumber;
     delete item.providerId;
     delete item.reservedBy;
@@ -123,6 +124,7 @@ const getDonationById = async (req, res) => {
   if (!donation) return res.status(404).json({ success: false, message: "Donation not found." });
 
   const item = donation.toObject();
+  item.providerAccountLinked = Boolean(donation.providerId);
   const isProvider = req.user && donation.providerId && String(donation.providerId) === String(req.user._id);
   const isReservedRecipient = req.user && donation.reservedBy && String(donation.reservedBy) === String(req.user._id);
   if (!isProvider && !isReservedRecipient) delete item.contactNumber;
@@ -219,7 +221,7 @@ const updateDonationStatus = async (req, res) => {
   if (status === "RESERVED") {
     filter.availableUntil = { $gt: new Date() };
     filter.$or = [{ expiresAt: { $gt: new Date() } }, { expiresAt: { $exists: false } }];
-    filter.providerId = { $ne: req.user._id };
+    filter.providerId = { $exists: true, $nin: [null, req.user._id] };
   }
 
   const donation = await Donation.findOneAndUpdate(
@@ -232,6 +234,13 @@ const updateDonationStatus = async (req, res) => {
     const existingDonation = await Donation.findById(req.params.id);
     if (!existingDonation) {
       return res.status(404).json({ success: false, message: "Donation not found." });
+    }
+
+    if (status === "RESERVED" && !existingDonation.providerId) {
+      return res.status(409).json({
+        success: false,
+        message: "This older listing has not yet been linked to a provider account and cannot be reserved online.",
+      });
     }
 
     if (
