@@ -31,10 +31,10 @@ export default function Home() {
             <div className="hero-actions">
               <Link
                 className="button button-light button-large"
-                to={user?.role === "PROVIDER" ? "/donate" : user?.role === "RECIPIENT" ? "/donations" : "/register"}
+                to={user?.role === "ADMIN" ? "/admin/reports" : user?.role === "PROVIDER" ? "/donate" : user?.role === "RECIPIENT" ? "/donations" : "/register"}
                 state={!user ? { role: "PROVIDER" } : undefined}
               >
-                {user?.role === "PROVIDER" ? "Donate Surplus Food" : user?.role === "RECIPIENT" ? "Find Available Food" : "Join as a Food Provider"} <span aria-hidden="true">→</span>
+                {user?.role === "ADMIN" ? "Review Reports" : user?.role === "PROVIDER" ? "Donate Surplus Food" : user?.role === "RECIPIENT" ? "Find Available Food" : "Join as a Food Provider"} <span aria-hidden="true">→</span>
               </Link>
               <Link className="button button-outline-light button-large" to="/donations">Explore Donations</Link>
             </div>
@@ -79,7 +79,7 @@ export default function Home() {
           <div className="section-heading centered"><span className="eyebrow">Built for two clear user groups</span><h2>Choose How You’ll Make an Impact</h2><p>Whether you have food to share or are looking to receive it, ShareHarvest keeps the next step simple.</p></div>
           <div className="audience-grid">
             <article className="audience-card provider-card">
-              <span className="audience-icon">🏪</span><div><span className="mini-label">Supply side</span><h3>Food Providers</h3><p className="examples">Restaurants, bakeries, cafes, hotels and shops</p><p>Post surplus food and manage your donations through a clear, reliable workflow.</p><Link className="text-link" to={user?.role === "PROVIDER" ? "/donate" : user?.role === "RECIPIENT" ? "/donations" : "/register"} state={!user ? { role: "PROVIDER" } : undefined}>{user?.role === "RECIPIENT" ? "Find Food" : "Donate Food"} <span>→</span></Link></div>
+              <span className="audience-icon">🏪</span><div><span className="mini-label">Supply side</span><h3>Food Providers</h3><p className="examples">Restaurants, bakeries, cafes, hotels and shops</p><p>Post surplus food and manage your donations through a clear, reliable workflow.</p><Link className="text-link" to={user?.role === "ADMIN" ? "/admin/reports" : user?.role === "PROVIDER" ? "/donate" : user?.role === "RECIPIENT" ? "/donations" : "/register"} state={!user ? { role: "PROVIDER" } : undefined}>{user?.role === "ADMIN" ? "Admin Review" : user?.role === "RECIPIENT" ? "Find Food" : "Donate Food"} <span>→</span></Link></div>
             </article>
             <article className="audience-card recipient-card">
               <span className="audience-icon">🤝</span><div><span className="mini-label">Receiving side</span><h3>Recipients</h3><p className="examples">Charities, organisations, volunteers and individuals</p><p>Search available food and reserve a donation for pickup.</p><Link className="text-link" to="/donations">Find Food <span>→</span></Link></div>
@@ -115,7 +115,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section final-cta"><div className="container final-cta-inner"><div><h2>Have surplus food to share?</h2><p>Create a listing in a few simple steps and help it find a new destination.</p></div><Link className="button button-primary button-large" to={user?.role === "PROVIDER" ? "/donate" : "/register"} state={!user ? { role: "PROVIDER" } : undefined}>Publish a Donation <span>→</span></Link></div></section>
+      <section className="section final-cta"><div className="container final-cta-inner"><div><h2>Have surplus food to share?</h2><p>Create a listing in a few simple steps and help it find a new destination.</p></div><Link className="button button-primary button-large" to={user?.role === "ADMIN" ? "/admin/reports" : user?.role === "PROVIDER" ? "/donate" : "/register"} state={!user ? { role: "PROVIDER" } : undefined}>{user?.role === "ADMIN" ? "Open Admin Review" : user?.role === "PROVIDER" ? "Publish a Donation" : "Join as a Food Provider"} <span>→</span></Link></div></section>
     </>
   );
 }
