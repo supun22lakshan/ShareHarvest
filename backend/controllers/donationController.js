@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Donation = require("../models/Donation");
 
-const PHONE_PATTERN = /^07\\d{8}$/;
+const PHONE_PATTERN = /^07\d{8}$/;
 const CATEGORIES = ["Bakery", "Prepared Meals", "Fruits & Vegetables", "Groceries", "Beverages", "Other"];
 const QUANTITY_UNITS = ["Items", "Packs", "Meals", "Kg", "Boxes", "Bags", "Bottles"];
 const EDITABLE_FIELDS = [
@@ -54,7 +54,7 @@ const validateDonation = (values, requireAll = true) => {
   if (values.quantity !== undefined && (!Number.isInteger(Number(values.quantity)) || Number(values.quantity) < 1 || Number(values.quantity) > 100000)) {
     return "Quantity must be a whole number between 1 and 100000.";
   }
-  if (values.contactNumber !== undefined && !PHONE_PATTERN.test(String(values.contactNumber).replace(/[\s-]/g, ""))) {
+  if (values.contactNumber !== undefined && !PHONE_PATTERN.test(String(values.contactNumber))) {
     return "Please enter a valid Sri Lankan contact number.";
   }
   if (values.description !== undefined && String(values.description).trim().length > 300) {
@@ -116,7 +116,7 @@ const createDonation = async (req, res) => {
   if (validationMessage) return res.status(400).json({ success: false, message: validationMessage });
 
   const data = Object.fromEntries(EDITABLE_FIELDS.map((field) => [field, req.body[field]]));
-  data.contactNumber = String(data.contactNumber).replace(/[\s-]/g, "");
+  
   const donation = await Donation.create(data);
   res.status(201).json({ success: true, message: "Donation created successfully.", data: donation });
 };
@@ -137,7 +137,7 @@ const updateDonation = async (req, res) => {
   EDITABLE_FIELDS.forEach((field) => {
     if (req.body[field] !== undefined) donation[field] = req.body[field];
   });
-  donation.contactNumber = donation.contactNumber.replace(/[\s-]/g, "");
+  
   await donation.save();
   res.json({ success: true, message: "Donation updated successfully.", data: donation });
 };
