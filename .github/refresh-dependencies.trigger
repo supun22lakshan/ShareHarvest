@@ -1,1 +1,1 @@
-Second dependency refresh: apply all compatible npm audit fixes, regenerate lockfiles, then test.
+Third dependency refresh: remove nodemon and clear all compatible transitive security advisories.
