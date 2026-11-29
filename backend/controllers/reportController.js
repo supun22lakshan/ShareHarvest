@@ -46,7 +46,7 @@ const createProviderReport = async (req, res) => {
 
   const reportCount = await ProviderReport.countDocuments({
     providerId: provider._id,
-    status: { $in: ["OPEN", "CONFIRMED"] },
+    status: { $in: ["OPEN", "CONFIRMED", "REVIEWED"] },
   });
 
   let temporarilySuspended = false;
