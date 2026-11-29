@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getApiError } from "../services/api";
+import AuthLayout from "../components/AuthLayout";
 
 export default function Register() {
   const { register } = useAuth();
@@ -18,7 +19,7 @@ export default function Register() {
     } catch (err) { setError(getApiError(err, "Unable to create your account. Please try again.")); }
     finally { setBusy(false); }
   };
-  return <section className="auth-page"><div className="auth-card"><span className="eyebrow">Join the community</span><h1>Create your account</h1><p>Choose how you want to use ShareHarvest.</p>
+  return <AuthLayout><span className="eyebrow">Join the community</span><h1>Create your account</h1><p>Choose how you want to use ShareHarvest.</p>
     {error && <div className="message error-message" role="alert">{error}</div>}
     <form onSubmit={submit} className="auth-form">
       <label>Full name<input name="name" autoComplete="name" value={values.name} onChange={change} required maxLength={80} /></label>
@@ -30,5 +31,5 @@ export default function Register() {
       </fieldset>
       <button className="button button-primary button-block button-large" disabled={busy}>{busy ? "Creating account..." : "Create Account"}</button>
     </form><p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
-  </div></section>;
+  </AuthLayout>;
 }
