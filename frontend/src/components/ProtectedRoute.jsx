@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children, roles }) {
   if (loading) return <div className="container page-loading"><LoadingSpinner label="Checking your account..." /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
   if (roles && !roles.includes(user.role)) {
-    const destination = user.role === "PROVIDER" ? "/manage" : "/donations";
+    const destination = user.role === "ADMIN" ? "/admin/reports" : user.role === "PROVIDER" ? "/manage" : "/donations";
     return <Navigate to={destination} replace />;
   }
   return children;
