@@ -33,7 +33,7 @@ export default function EditDonation() {
   return (
     <div className="page form-page">
       <section className="page-header warm-header"><div className="container"><span className="eyebrow">Manage listing</span><h1>Edit Donation</h1><p>Update the listing details. Status changes use the dedicated actions on the manage page.</p></div></section>
-      <div className="container form-layout single-form"><DonationForm initialValues={values} submitText="Save Changes" submitting={submitting} serverError={error} onSubmit={submit} onCancel={() => navigate("/manage")} /></div>
+      <div className="container form-layout single-form"><aside className="form-intro edit-form-intro"><div className="form-intro-photo"><img src="https://images.unsplash.com/photo-1628717341663-0007b0ee2597?auto=format&fit=crop&w=900&q=85" alt="Volunteers packing food donations for distribution" /><span>Keep your listing up to date</span></div><span className="form-intro-icon">✎</span><h2>Update your food listing</h2><p>Clear, accurate details help recipients understand what is available and arrange collection on time.</p><div className="form-benefits"><span>✓ Review food details</span><span>✓ Update pickup information</span><span>✓ Save changes securely</span></div></aside><DonationForm initialValues={values} submitText="Save Changes" submitting={submitting} serverError={error} onSubmit={submit} onCancel={() => navigate("/manage")} /></div>
     </div>
   );
 }
