@@ -106,9 +106,13 @@ const reviewProviderReport = async (req, res) => {
   } else if (decision === "RESTORE") {
     provider.accountStatus = "ACTIVE";
     await provider.save();
-    report.status = "CONFIRMED";
+    report.status = "REVIEWED";
   } else {
     report.status = "DISMISSED";
+    if (provider.accountStatus === "SUSPENDED") {
+      provider.accountStatus = "ACTIVE";
+      await provider.save();
+    }
   }
 
   report.reviewedBy = req.user._id;
