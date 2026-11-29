@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CATEGORIES, QUANTITY_UNITS, toDateTimeLocal, validateDonationForm } from "../utils/helpers";
+import { CATEGORIES, QUANTITY_UNITS, toDateTimeLocal, toIsoDateTime, validateDonationForm } from "../utils/helpers";
 
 export default function DonationForm({ initialValues, submitText, submitting, serverError, onSubmit, onCancel }) {
   const [values, setValues] = useState(initialValues);
@@ -23,8 +23,8 @@ export default function DonationForm({ initialValues, submitText, submitting, se
     onSubmit({
       ...values,
       quantity: Number(values.quantity),
-      availableUntil: new Date(values.availableUntil).toISOString(),
-      expiresAt: new Date(values.expiresAt).toISOString(),
+      availableUntil: toIsoDateTime(values.availableUntil),
+      expiresAt: toIsoDateTime(values.expiresAt),
     });
   };
 
