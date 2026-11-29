@@ -1,1 +1,1 @@
-Refresh backend and frontend lockfiles for patched dependency versions.
+Second dependency refresh: apply all compatible npm audit fixes, regenerate lockfiles, then test.
