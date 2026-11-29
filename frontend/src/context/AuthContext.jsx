@@ -8,23 +8,21 @@ export function AuthProvider({ children }) {
     try { return JSON.parse(localStorage.getItem("shareharvest_user") || "null"); }
     catch { return null; }
   });
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem("shareharvest_token")));
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("shareharvest_token");
-    if (!token) { setLoading(false); return; }
+    // Remove credentials created by the previous localStorage-token implementation.
+    localStorage.removeItem("shareharvest_token");
     api.get("/auth/me").then(({ data }) => {
       setUser(data.data.user);
       localStorage.setItem("shareharvest_user", JSON.stringify(data.data.user));
     }).catch(() => {
-      localStorage.removeItem("shareharvest_token");
       localStorage.removeItem("shareharvest_user");
       setUser(null);
     }).finally(() => setLoading(false));
   }, []);
 
   const saveSession = (data) => {
-    localStorage.setItem("shareharvest_token", data.token);
     localStorage.setItem("shareharvest_user", JSON.stringify(data.user));
     setUser(data.user);
   };
@@ -38,10 +36,13 @@ export function AuthProvider({ children }) {
     saveSession(data.data);
     return data.data.user;
   };
-  const logout = () => {
-    localStorage.removeItem("shareharvest_token");
-    localStorage.removeItem("shareharvest_user");
-    setUser(null);
+  const logout = async () => {
+    try { await api.post("/auth/logout"); }
+    finally {
+      localStorage.removeItem("shareharvest_token");
+      localStorage.removeItem("shareharvest_user");
+      setUser(null);
+    }
   };
 
   const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading]);
