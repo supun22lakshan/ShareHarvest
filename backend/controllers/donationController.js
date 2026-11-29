@@ -85,7 +85,7 @@ const getDonationStats = async (req, res) => {
     {
       $group: {
         _id: null,
-        available: { $sum: { $cond: [{ $and: [{ $eq: ["$status", "AVAILABLE"] }, { $gt: ["$availableUntil", new Date()] }] }, 1, 0] } },
+        available: { $sum: { $cond: [{ $and: [{ $eq: ["$status", "AVAILABLE"] }, { $gt: ["$availableUntil", new Date()] }, { $or: [{ $gt: ["$expiresAt", new Date()] }, { $eq: [{ $type: "$expiresAt" }, "missing"] }] }] }, 1, 0] } },
         reserved: { $sum: { $cond: [{ $eq: ["$status", "RESERVED"] }, 1, 0] } },
         collected: { $sum: { $cond: [{ $eq: ["$status", "COLLECTED"] }, 1, 0] } },
         totalItemsRescued: {
