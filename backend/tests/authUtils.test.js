@@ -17,6 +17,8 @@ test("password hashes verify the original password only", async () => {
 
 test("password verification rejects malformed stored hashes", async () => {
   assert.equal(await verifyPassword("anything", "not-a-valid-hash"), false);
+  assert.equal(await verifyPassword("anything", `${"a".repeat(32)}:not-hex`), false);
+  assert.equal(await verifyPassword("anything", `${"a".repeat(32)}:abcd`), false);
 });
 
 test("signed access tokens contain the expected user subject", () => {
