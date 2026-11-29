@@ -6,6 +6,7 @@ const STATUSES = ["AVAILABLE", "RESERVED", "COLLECTED"];
 
 const donationSchema = new mongoose.Schema({
   providerId: { type: mongoose.Schema.Types.ObjectId, ref: "User", index: true },
+  reservedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
   providerName: { type: String, required: true, trim: true },
   foodName: { type: String, required: true, trim: true },
   category: { type: String, required: true, enum: CATEGORIES },
