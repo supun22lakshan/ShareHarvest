@@ -46,7 +46,7 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - [x] HttpOnly session cookie, Secure flag in production, SameSite=Lax, same-origin validation for state-changing browser requests, and Vercel same-origin `/api` proxy.
 - [ ] Provider identity/verification process (admin report moderation exists, but identity verification is not implemented).
 - [x] Fraud reporting workflow: unique recipient accounts can report a provider once; three distinct reports trigger temporary suspension pending admin review; only an ADMIN account can confirm a permanent ban or restore/dismiss the provider.
-- [ ] Safe reconciliation plan for legacy donations that have no `providerId`.
+- [x] Legacy donations without `providerId` remain visible but are clearly marked and cannot be reserved or reported until linked to a real provider account; this prevents orphaned reservations.\n- [ ] Full ownership reconciliation/migration for legacy donations, with a verified backup and evidence-based provider mapping.
 - [ ] Full API integration tests against an isolated test database. Current controller unit tests cover the three-report threshold and duplicate-report rejection.
 - [ ] Real-browser end-to-end checks on desktop and mobile.
 - [ ] Manual verification of CORS, login/register, logout, role access, donation create/edit/delete, reservation, collection, contact privacy, and expiry behavior on a staging deployment.
