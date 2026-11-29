@@ -303,3 +303,143 @@ main { flex: 1; }
   .admin-report-actions { flex-direction: column; }
   .admin-report-actions .button { width: 100%; }
 }
+
+
+/* Professional photography refresh */
+.hero-photo-wrap {
+  position: relative;
+  min-height: 430px;
+  overflow: visible;
+  border-radius: 30px;
+}
+.hero-photo {
+  width: 100%;
+  height: 430px;
+  object-fit: cover;
+  border: 8px solid rgba(255,255,255,.13);
+  border-radius: 30px;
+  box-shadow: 0 30px 70px rgba(0,0,0,.28);
+}
+.hero-photo-shade {
+  position: absolute;
+  inset: 8px;
+  border-radius: 23px;
+  background: linear-gradient(180deg, transparent 42%, rgba(5,35,18,.72));
+  pointer-events: none;
+}
+.hero-photo-caption {
+  position: absolute;
+  right: 28px;
+  bottom: 30px;
+  left: 28px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #fff;
+}
+.photo-caption-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 13px;
+  background: #fbbf24;
+  color: #173b24;
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+.hero-photo-caption div { display: grid; gap: 3px; }
+.hero-photo-caption strong { font-size: 1rem; }
+.hero-photo-caption small { color: rgba(255,255,255,.8); font-size: .78rem; }
+.hero-photo-chip {
+  position: absolute;
+  top: 25px;
+  right: -17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 12px 30px rgba(0,0,0,.18);
+  font-size: .78rem;
+  font-weight: 800;
+}
+.hero-photo-chip span {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcfce7;
+}
+.section-photo-visual {
+  min-height: 390px;
+  border-radius: 25px;
+  background: #dceee0;
+}
+.section-photo-visual::before { display: none; }
+.section-photo-visual > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.section-photo-label {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 14px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 12px 30px rgba(0,0,0,.12);
+}
+.section-photo-label strong { color: var(--primary); font-size: 1rem; }
+.section-photo-label span { color: var(--muted); font-size: .8rem; }
+.donation-card-photo {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  background: #edf5ed;
+}
+.donation-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.donation-card:hover .donation-card-photo img { transform: scale(1.045); }
+.donation-card-photo .status-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12);
+}
+.donation-card .card-copy { padding-top: 18px; }
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+  .hero-photo-wrap { width: min(620px, 100%); min-height: 360px; margin: 0 auto; }
+  .hero-photo { height: 360px; }
+  .hero-photo-chip { right: 10px; }
+  .section-photo-visual { min-height: 330px; }
+}
+@media (max-width: 600px) {
+  .hero-photo-wrap { min-height: 290px; }
+  .hero-photo { height: 290px; border-width: 5px; border-radius: 23px; }
+  .hero-photo-shade { inset: 5px; border-radius: 18px; }
+  .hero-photo-caption { right: 18px; bottom: 20px; left: 18px; }
+  .hero-photo-caption strong { font-size: .88rem; }
+  .hero-photo-caption small { font-size: .7rem; }
+  .hero-photo-chip { top: 15px; right: 8px; padding: 8px 11px; font-size: .68rem; }
+  .section-photo-visual { min-height: 270px; }
+  .donation-card-photo { height: 175px; }
+}
