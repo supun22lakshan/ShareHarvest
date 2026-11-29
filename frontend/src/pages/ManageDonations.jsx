@@ -57,7 +57,7 @@ export default function ManageDonations() {
                   <td data-label="Location">{donation.location}</td>
                   <td data-label="Available Until">{formatDate(donation.availableUntil)}{isExpired(donation) && <small className="expired-text">Pickup time passed</small>}</td>
                   <td data-label="Status"><StatusBadge status={donation.status} expired={isExpired(donation)} /></td>
-                  <td data-label="Actions"><div className="table-actions"><Link to={`/donations/${donation._id}`} aria-label={`View ${donation.foodName}`}>View</Link><Link to={`/edit/${donation._id}`} aria-label={`Edit ${donation.foodName}`}>Edit</Link>{donation.status === "RESERVED" && <button className="collect-action" onClick={() => setPendingAction({ type: "collect", donation })}>Mark Collected</button>}<button className="delete-action" onClick={() => setPendingAction({ type: "delete", donation })}>Delete</button></div></td>
+                  <td data-label="Actions"><div className="table-actions"><Link to={`/donations/${donation._id}`} aria-label={`View ${donation.foodName}`}>View</Link>{donation.status === "AVAILABLE" && <><Link to={`/edit/${donation._id}`} aria-label={`Edit ${donation.foodName}`}>Edit</Link><button className="delete-action" onClick={() => setPendingAction({ type: "delete", donation })}>Delete</button></>}{donation.status === "RESERVED" && <button className="collect-action" onClick={() => setPendingAction({ type: "collect", donation })}>Mark Collected</button>}</div></td>
                 </tr>)}</tbody>
               </table>
             </div>
