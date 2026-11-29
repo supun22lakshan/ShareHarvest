@@ -4,7 +4,7 @@ const defaultBaseUrl = import.meta.env.DEV ? "http://localhost:5001/api" : "/api
 const api = axios.create({
   baseURL: import.meta.env.DEV ? (import.meta.env.VITE_API_URL || defaultBaseUrl) : "/api",
   headers: { "Content-Type": "application/json" },
-  timeout: 10000,
+  timeout: 60000,
   withCredentials: true,
 });
 
