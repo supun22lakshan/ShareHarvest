@@ -6,6 +6,7 @@ import LoadingSpinner from "../components/LoadingSpinner";
 import StatusBadge from "../components/StatusBadge";
 import { createProviderReport, getApiError, getDonationById, updateDonationStatus } from "../services/api";
 import { formatDate, getCategoryIcon, isExpired } from "../utils/helpers";
+import { getFoodDonationPhoto } from "../utils/foodPhotos";
 
 export default function DonationDetails() {
   const { id } = useParams();
@@ -56,6 +57,7 @@ export default function DonationDetails() {
       <div className="container breadcrumb"><Link to="/donations">Find Food</Link><span>›</span><span>{donation.foodName}</span></div>
       <div className="container details-grid">
         <article className="details-card">
+          <div className="details-photo"><img src={getFoodDonationPhoto(donation.category)} alt={`${donation.category} food donation shared with the community`} /></div>
           <div className="details-hero">
             <span className="details-icon" aria-hidden="true">{getCategoryIcon(donation.category)}</span>
             <div><span className="eyebrow">{donation.category}</span><h1>{donation.foodName}</h1><p>Shared by <strong>{donation.providerName}</strong></p></div>
