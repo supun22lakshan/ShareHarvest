@@ -1,22 +1,14 @@
 import { Link } from "react-router-dom";
 import StatusBadge from "./StatusBadge";
 import { formatDate, isExpired } from "../utils/helpers";
-
-const categoryPhotos = {
-  Bakery: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80",
-  "Prepared Meals": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80",
-  "Fruits & Vegetables": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80",
-  Groceries: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80",
-  Beverages: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=80",
-  Other: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=80",
-};
+import { getFoodDonationPhoto } from "../utils/foodPhotos";
 
 export default function DonationCard({ donation }) {
   const expired = isExpired(donation);
   return (
     <article className={`donation-card ${donation.status.toLowerCase()}`}>
       <div className="donation-card-photo">
-        <img src={categoryPhotos[donation.category] || categoryPhotos.Other} alt={`${donation.category} food donation`} loading="lazy" />
+        <img src={getFoodDonationPhoto(donation.category)} alt={`${donation.category} food donation`} loading="lazy" />
         <StatusBadge status={donation.status} expired={expired} />
       </div>
       <div className="card-copy">
