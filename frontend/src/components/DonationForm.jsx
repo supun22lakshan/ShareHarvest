@@ -36,7 +36,7 @@ export default function DonationForm({ initialValues, submitText, submitting, se
       {serverError && <div className="message error-message" role="alert">{serverError}</div>}
       <div className="form-section-heading"><span>1</span><div><h2>Provider details</h2><p>Who is sharing this surplus food?</p></div></div>
       <div className="form-grid">
-        {field("providerName", "Food Provider / Business Name", <input id="providerName" name="providerName" value={values.providerName} onChange={updateValue} placeholder="e.g. Green Leaf Restaurant" aria-describedby={errors.providerName ? "providerName-error" : undefined} />)}
+        {field("providerName", "Provider Account Name", <input id="providerName" name="providerName" value={values.providerName} readOnly aria-readonly="true" />)}
         {field("contactNumber", "Contact Number", <input id="contactNumber" name="contactNumber" type="tel" inputMode="numeric" pattern="07[0-9]{8}" maxLength={10} value={values.contactNumber} onChange={updateValue} placeholder="0712345678" aria-describedby={errors.contactNumber ? "contactNumber-error" : undefined} />)}
       </div>
       <div className="form-section-heading"><span>2</span><div><h2>Food details</h2><p>Tell recipients what is available.</p></div></div>
