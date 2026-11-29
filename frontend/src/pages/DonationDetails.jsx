@@ -28,12 +28,16 @@ export default function DonationDetails() {
     setLoading(true);
     setDonation(null);
     setError("");
+    setMessage(location.state?.message || "");
+    setReportSubmitted(false);
+    setReportDetails("");
+    setReportReason("FRAUD");
     getDonationById(id)
       .then(({ data }) => { if (active) setDonation(data.data); })
       .catch((err) => { if (active) setError(getApiError(err, "Donation not found.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id]);
+  }, [id, location.state]);
 
   const submitProviderReport = async (event) => {
     event.preventDefault();
