@@ -33,6 +33,20 @@ const validateDonation = (values, requireAll = true) => {
   }
 
   if (requireAll && (values.quantity === undefined || values.quantity === "")) return "Please enter a quantity.";
+  const textLimits = [
+    ["providerName", 80, "Provider name"],
+    ["foodName", 100, "Food name"],
+    ["location", 150, "Pickup location"],
+  ];
+
+  for (const [field, maxLength, label] of textLimits) {
+    if (values[field] !== undefined) {
+      const value = String(values[field]).trim();
+      if (!value) return `${label} is required.`;
+      if (value.length > maxLength) return `${label} cannot exceed ${maxLength} characters.`;
+    }
+  }
+
   if (values.category !== undefined && !CATEGORIES.includes(values.category)) return "Please select a valid food category.";
   if (values.quantityUnit !== undefined && !QUANTITY_UNITS.includes(values.quantityUnit)) return "Please select a valid quantity unit.";
   if (values.quantity !== undefined && (!Number.isFinite(Number(values.quantity)) || Number(values.quantity) < 1)) {
