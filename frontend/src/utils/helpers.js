@@ -53,8 +53,8 @@ export const validateDonationForm = (values) => {
   if (!values.quantityUnit) errors.quantityUnit = "Please select a quantity unit.";
   if (!values.location.trim()) errors.location = "Please enter a pickup location.";
   else if (values.location.trim().length > 150) errors.location = "Pickup location cannot exceed 150 characters.";
-  if (!/^(?:\+94|0)7\d{8}$/.test(values.contactNumber.replace(/[\s-]/g, ""))) {
-    errors.contactNumber = "Please enter a valid Sri Lankan contact number.";
+  if (!/^07\\d{8}$/.test(values.contactNumber)) {
+    errors.contactNumber = "Enter exactly 10 digits, starting with 07.";
   }
   if (!values.availableUntil) errors.availableUntil = "Please select when the food will be available until.";
   else if (Number.isNaN(new Date(values.availableUntil).getTime()) || new Date(values.availableUntil) <= new Date()) errors.availableUntil = "Available-until time must be in the future.";
