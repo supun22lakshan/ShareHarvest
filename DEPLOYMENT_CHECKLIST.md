@@ -28,8 +28,8 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - Build command: `npm run build`
 - Output directory: `dist`
 - Required environment variable:
-  - `VITE_API_URL`: the Render API base URL ending in `/api`
-- [ ] Confirm the SPA rewrite in `frontend/vercel.json` is active.
+  - `VITE_API_URL`: `/api` (Vercel proxies this path to the Render backend)
+- [ ] Confirm the API proxy and SPA fallback rewrites in `frontend/vercel.json` are active after deployment.
 - [ ] Confirm Render's `CLIENT_URL` exactly matches the deployed frontend origin.
 
 ## Current application checks
@@ -43,7 +43,7 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - [x] Registration rate limit: 5 attempts per IP per hour.
 - [x] MongoDB-backed shared rate-limit counters and TTL index creation at startup.
 - [x] CI backend tests, syntax checks, and frontend production build.
-- [ ] Secure HttpOnly-cookie session and CSRF strategy. Current browser authentication stores bearer tokens in local storage; this remains a known production security trade-off.
+- [x] HttpOnly session cookie, Secure flag in production, SameSite=Lax, same-origin validation for state-changing browser requests, and Vercel same-origin `/api` proxy.
 - [ ] Provider identity/verification process (admin report moderation exists, but identity verification is not implemented).
 - [x] Fraud reporting workflow: unique recipient accounts can report a provider once; three distinct reports trigger temporary suspension pending admin review; only an ADMIN account can confirm a permanent ban or restore/dismiss the provider.
 - [ ] Safe reconciliation plan for legacy donations that have no `providerId`.
