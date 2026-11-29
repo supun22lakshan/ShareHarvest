@@ -1,0 +1,70 @@
+# ShareHarvest Deployment Readiness Checklist
+
+This checklist is for the `feature/user-authentication` branch. It does not authorize merging to `main`, changing production environment variables, or deploying the live application.
+
+## Hosting configuration
+
+### MongoDB Atlas
+- [ ] Confirm the intended production database and take a verified backup before any data migration.
+- [ ] Rotate any database credential that may previously have been exposed, then update the Render secret privately.
+- [ ] Restrict database network access to the hosting provider's documented outbound IPs where practical. If a broad network rule is temporarily unavoidable, document the risk.
+- [ ] Confirm the database user has only the permissions required by this application.
+
+### Render API service
+- Root directory: `backend`
+- Build command: `npm ci`
+- Start command: `npm start`
+- Required environment variables:
+  - `MONGO_URI`: private MongoDB connection string
+  - `JWT_SECRET`: private random value with at least 32 characters
+  - `CLIENT_URL`: exact production Vercel origin
+  - `NODE_ENV`: `production`
+- [ ] Verify the service starts only after MongoDB connects and the rate-limit TTL index is ensured.
+- [ ] Verify `/api/health` returns a successful response after deployment.
+
+### Vercel frontend
+- Root directory: `frontend`
+- Framework: Vite
+- Build command: `npm run build`
+- Output directory: `dist`
+- Required environment variable:
+  - `VITE_API_URL`: the Render API base URL ending in `/api`
+- [ ] Confirm the SPA rewrite in `frontend/vercel.json` is active.
+- [ ] Confirm Render's `CLIENT_URL` exactly matches the deployed frontend origin.
+
+## Current application checks
+
+- [x] Role-based Provider and Recipient registration.
+- [x] Login, signed access tokens, and authenticated `/auth/me` endpoint.
+- [x] Provider ownership checks for create, edit, and delete donation actions.
+- [x] Recipient-only reservation and Provider-only collection transitions.
+- [x] Public donation responses omit provider contact details and internal ownership IDs.
+- [x] Login rate limit: 10 attempts per IP per 15 minutes.
+- [x] Registration rate limit: 5 attempts per IP per hour.
+- [x] MongoDB-backed shared rate-limit counters and TTL index creation at startup.
+- [x] CI backend tests, syntax checks, and frontend production build.
+- [ ] Secure HttpOnly-cookie session and CSRF strategy. Current browser authentication stores bearer tokens in local storage; this remains a known production security trade-off.
+- [ ] Provider identity/verification process and admin moderation.
+- [ ] Fraud reporting workflow: three distinct reporters should trigger temporary suspension and pending admin review; only an authorized admin should confirm a permanent ban.
+- [ ] Safe reconciliation plan for legacy donations that have no `providerId`.
+- [ ] Automated API integration tests against an isolated test database.
+- [ ] Real-browser end-to-end checks on desktop and mobile.
+- [ ] Manual verification of CORS, login/register, logout, role access, donation create/edit/delete, reservation, collection, contact privacy, and expiry behavior on a staging deployment.
+
+## Required security actions before public launch
+
+1. Rotate previously exposed database credentials and update them only in the hosting provider's private environment settings.
+2. Generate a new production `JWT_SECRET`; do not reuse a value from source control, examples, or chat.
+3. Keep all real environment values out of GitHub and frontend build variables except the public API base URL.
+4. Do not run the demo seed script against production data.
+5. Do not migrate or delete legacy donations without a verified backup and an ownership decision.
+6. Do not describe the application as fully production-ready until the unchecked security, moderation, migration, and end-to-end test items are completed.
+
+## Release sequence
+
+1. Finish the unchecked application and security work on this development branch.
+2. Confirm the latest GitHub Actions run is green for the exact branch head.
+3. Deploy a staging/preview environment using separate test data and secrets.
+4. Complete API and browser acceptance tests.
+5. Review the branch diff against `main`.
+6. Obtain explicit approval before opening/merging the production pull request or deploying to the live Render/Vercel services.
