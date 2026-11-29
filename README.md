@@ -71,7 +71,7 @@ CLIENT_URL=http://localhost:5173
 JWT_SECRET=use-a-random-secret-at-least-32-characters-long
 ```
 
-*(Optional)* Seed sample listings into your database:
+*(Optional, development databases only)* The seed script creates fictional sample listings only when the target donations collection is empty. It refuses to run in production or overwrite existing records. Set `SEED_DEMO_DATA=true` in your local backend environment before running:
 
 ```bash
 npm run seed
@@ -105,6 +105,13 @@ npm run dev
 ```
 
 Open `http://localhost:5173` in your browser.
+
+## Security Notes
+
+- Keep `MONGO_URI` and `JWT_SECRET` only in private environment settings; never commit real values.
+- Authentication currently uses bearer tokens in browser storage. For a production-grade deployment, consider migrating to secure, HttpOnly cookies with an appropriate CSRF strategy.
+- Add distributed login and registration rate limiting before opening account creation to public traffic.
+- Restrict database network access to trusted sources where the hosting setup allows it.
 
 ## Deployment Guide (Render + Vercel)
 
