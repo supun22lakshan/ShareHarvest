@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getApiError } from "../services/api";
 import AuthLayout from "../components/AuthLayout";
@@ -7,7 +7,9 @@ import AuthLayout from "../components/AuthLayout";
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [values, setValues] = useState({ name: "", email: "", password: "", role: "RECIPIENT" });
+  const location = useLocation();
+  const requestedRole = ["PROVIDER", "RECIPIENT"].includes(location.state?.role) ? location.state.role : "RECIPIENT";
+  const [values, setValues] = useState({ name: "", email: "", password: "", role: requestedRole });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const change = (event) => setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
