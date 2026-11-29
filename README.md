@@ -121,17 +121,17 @@ Open `http://localhost:5173` in your browser.
 ### Step 1: Database (MongoDB Atlas)
 1. Create a free M0 cluster in **MongoDB Atlas**.
 2. Create a Database User under **Database Access** and copy the username & password.
-3. Under **Network Access**, allow access (`0.0.0.0/0` for cloud hosting).
+3. Under **Network Access**, restrict access to the outbound IP addresses shown for your Render service where feasible. Avoid broad `0.0.0.0/0` access unless your hosting plan requires it and you have explicitly accepted the exposure; use a narrowly privileged database user.
 4. Copy your Node.js connection string and include `/shareharvest_db` before the query parameters.
 
 ### Step 2: Backend Deployment (Render)
 1. Connect the existing ShareHarvest GitHub repository to Render.
 2. Create a new **Web Service** on [Render](https://render.com) connected to your repository.
 3. Set **Root Directory** to `backend`.
-4. Set **Build Command** to `npm install` and **Start Command** to `npm start`.
+4. Set **Build Command** to `npm ci` and **Start Command** to `npm start`.
 5. Add Environment Variables:
    - `MONGO_URI` = your MongoDB Atlas connection string
-   - `CLIENT_URL` = your Vercel frontend URL (update this once Vercel is deployed)
+   - `CLIENT_URL` = your exact Vercel frontend origin (update this once Vercel is deployed)
    - `JWT_SECRET` = a private, randomly generated secret of at least 32 characters. Never commit this value or share it publicly.
 6. Deploy and verify `https://<your-render-service>.onrender.com/api/health`.
 
@@ -142,3 +142,13 @@ Open `http://localhost:5173` in your browser.
 4. Add Environment Variable:
    - `VITE_API_URL` = `https://<your-render-service>.onrender.com/api`
 5. Deploy, copy your live Vercel URL, and update `CLIENT_URL` in Render's environment variables.
+
+ 
+### Step 4: Before enabling public traffic
+
+1. Confirm the backend and frontend builds pass on the exact release commit.
+2. Rotate any previously exposed database credential and generate a fresh production `JWT_SECRET`; update these only in private hosting settings.
+3. Create an ADMIN account once using the backend `npm run admin:create` command with temporary private environment variables. Do not use public registration for admin provisioning.
+4. Test reporting, temporary suspension, admin restore/dismiss, and admin-confirmed ban using dedicated staging accounts and test data.
+5. Verify legacy donation ownership and back up the database before any migration.
+6. Complete browser acceptance tests on desktop and mobile. Keep production unchanged until the release has been explicitly approved.
