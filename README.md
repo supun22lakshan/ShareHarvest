@@ -112,9 +112,9 @@ Open `http://localhost:5173` in your browser.
 - Authentication currently uses signed bearer tokens stored in browser local storage. This is an MVP trade-off; before a broad public launch, evaluate a secure HttpOnly-cookie session with CSRF protection and verify browser compatibility for the chosen frontend/API hosting domains.
 - Login attempts are limited to 10 per IP per 15-minute window, and registration attempts to 5 per IP per hour. Counters are stored in MongoDB so limits are shared across API instances.
 - The API creates the rate-limit TTL index before accepting traffic. Keep MongoDB network access restricted to trusted sources where the hosting setup allows it.
-- Provider accounts are currently self-selected at registration. Provider verification, admin moderation, and the planned three-distinct-reporter fraud workflow are not implemented yet.
+- Provider accounts are currently self-selected at registration; identity verification is not implemented. Recipient reporting and ADMIN-only moderation are implemented: three distinct recipient accounts reporting the same provider trigger temporary suspension, while only an administrator can confirm a permanent ban or restore/dismiss the provider. ADMIN accounts cannot be created through public registration; provision them privately with `npm run admin:create` from the backend directory and temporary environment variables.
 - Existing donation records without a `providerId` are legacy records and cannot be edited or deleted by newly registered provider accounts. Do not assign these records automatically to an arbitrary user; reconcile ownership before migration.
-- The CI workflow currently checks backend unit tests, JavaScript syntax, and the frontend production build. Real-browser and end-to-end tests are still required before a public production launch.
+- The CI workflow checks backend unit tests, JavaScript syntax, and the frontend production build. Current tests cover password/token utilities, rate limiting, duplicate reports, and the three-report suspension threshold. Real-browser, full API integration, and end-to-end tests are still required before a public production launch.
 
 ## Deployment Guide (Render + Vercel)
 
