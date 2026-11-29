@@ -4,7 +4,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
 import StatusBadge from "../components/StatusBadge";
-import { deleteDonation, getApiError, getDonations, updateDonationStatus } from "../services/api";
+import { deleteDonation, getApiError, getMyDonations, updateDonationStatus } from "../services/api";
 import { formatDate, isExpired } from "../utils/helpers";
 
 export default function ManageDonations() {
@@ -17,7 +17,7 @@ export default function ManageDonations() {
 
   const load = () => {
     setLoading(true); setError("");
-    getDonations().then(({ data }) => setDonations(data.data)).catch((err) => setError(getApiError(err, "Failed to load donations."))).finally(() => setLoading(false));
+    getMyDonations().then(({ data }) => setDonations(data.data)).catch((err) => setError(getApiError(err, "Failed to load donations."))).finally(() => setLoading(false));
   };
   useEffect(load, []);
 
