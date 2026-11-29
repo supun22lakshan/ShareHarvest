@@ -47,7 +47,7 @@ export default function ManageDonations() {
         {error && <div className="message error-message" role="alert">{error}</div>}
         {loading ? <LoadingSpinner label="Loading your donations..." /> : !donations.length ? <EmptyState title="No donations have been posted yet." text="Share your first surplus food listing with the community." actionText="Donate Food" actionTo="/donate" /> : (
           <section>
-            <div className="manage-summary"><div><strong>{donations.length}</strong><span>Total listings</span></div><div><strong>{donations.filter((item) => item.status === "AVAILABLE").length}</strong><span>Available</span></div><div><strong>{donations.filter((item) => item.status === "RESERVED").length}</strong><span>Awaiting pickup</span></div><div><strong>{donations.filter((item) => item.status === "COLLECTED").length}</strong><span>Collected</span></div></div>
+            <div className="manage-summary"><div><strong>{donations.length}</strong><span>Total listings</span></div><div><strong>{donations.filter((item) => item.status === "AVAILABLE" && !isExpired(item)).length}</strong><span>Available</span></div><div><strong>{donations.filter((item) => item.status === "RESERVED").length}</strong><span>Awaiting pickup</span></div><div><strong>{donations.filter((item) => item.status === "COLLECTED").length}</strong><span>Collected</span></div></div>
             <div className="manage-table-wrap">
               <table className="manage-table">
                 <thead><tr><th>Donation</th><th>Quantity</th><th>Location</th><th>Available Until</th><th>Status</th><th>Actions</th></tr></thead>
