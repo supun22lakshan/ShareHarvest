@@ -39,7 +39,7 @@ ShareHarvest/
 │   │   ├── styles/
 │   │   └── utils/
 │   ├── .env.example
-│   ├── vercel.json
+│   ├── vercel.js
 │   └── package.json
 ├── backend/
 │   ├── config/
@@ -141,9 +141,9 @@ Open `http://localhost:5173` in your browser.
 1. Import the same GitHub repository into [Vercel](https://vercel.com).
 2. Set **Root Directory** to `frontend` (Framework Preset: **Vite**).
 3. Set **Build Command** to `npm run build` and **Output Directory** to `dist`.
-4. Add Environment Variable:
-   - `VITE_API_URL` = `/api` (the Vercel rewrite proxies requests to the Render API)
-5. Deploy, copy your live Vercel URL, and update `CLIENT_URL` in Render's environment variables.
+4. Confirm Vercel's **Automatically expose System Environment Variables** option is enabled so `VERCEL_ENV` is available during configuration.
+5. The `frontend/vercel.js` configuration routes Preview deployments to the staging Render API and Production deployments to the production Render API. Unknown environments fail closed to staging.
+6. Deploy, copy the production Vercel URL, and update `CLIENT_URL` in the production Render environment. Set the staging Render service's `CLIENT_URL` to the stable preview origin and add any additional preview origins to `ALLOWED_ORIGINS`.
 
  
 ### Step 4: Before enabling public traffic
