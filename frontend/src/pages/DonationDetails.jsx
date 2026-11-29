@@ -86,6 +86,24 @@ export default function DonationDetails() {
           {donation.status === "COLLECTED" && <><h2>This donation has been collected.</h2><p>The provider has confirmed that pickup is complete.</p><Link className="button button-secondary button-block" to="/donations">Browse Donations</Link></>}
           <div className="safety-note"><strong>Pickup reminder</strong><p>Contact the provider and make appropriate arrangements before travelling.</p></div>
         </aside>
+        {user?.role === "RECIPIENT" && donation.providerAccountLinked && !reportSubmitted && <section className="details-card provider-report-card">
+          <h2>Report a concern</h2>
+          <p>If this listing or provider appears suspicious, send a report for administrator review.</p>
+          <form onSubmit={submitProviderReport}>
+            <label htmlFor="report-reason">Reason</label>
+            <select id="report-reason" value={reportReason} onChange={(event) => setReportReason(event.target.value)}>
+              <option value="FRAUD">Suspected fraud</option>
+              <option value="MISLEADING_LISTING">Misleading listing</option>
+              <option value="UNSAFE_FOOD">Food safety concern</option>
+              <option value="NO_SHOW">Provider did not show up</option>
+              <option value="HARASSMENT">Harassment or inappropriate conduct</option>
+              <option value="OTHER">Other concern</option>
+            </select>
+            <label htmlFor="report-details">Additional details (optional)</label>
+            <textarea id="report-details" rows="4" maxLength="1000" value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} placeholder="Share relevant details to help the review." />
+            <button className="button button-secondary" type="submit" disabled={reporting}>{reporting ? "Submitting..." : "Submit report"}</button>
+          </form>
+        </section>}
       </div>
       <ConfirmDialog open={dialogOpen} title="Reserve this donation?" message={`You are about to reserve ${donation.foodName} from ${donation.providerName}.`} confirmText="Yes, Reserve" busy={updating} onConfirm={reserveDonation} onCancel={() => setDialogOpen(false)} />
     </div>
