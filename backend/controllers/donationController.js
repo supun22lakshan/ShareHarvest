@@ -82,6 +82,8 @@ const getDonations = async (req, res) => {
   const publicDonations = donations.map((donation) => {
     const item = donation.toObject();
     delete item.contactNumber;
+    delete item.providerId;
+    delete item.reservedBy;
     return item;
   });
   res.json({ success: true, data: publicDonations });
@@ -124,6 +126,8 @@ const getDonationById = async (req, res) => {
   const isProvider = req.user && donation.providerId && String(donation.providerId) === String(req.user._id);
   const isReservedRecipient = req.user && donation.reservedBy && String(donation.reservedBy) === String(req.user._id);
   if (!isProvider && !isReservedRecipient) delete item.contactNumber;
+  delete item.providerId;
+  delete item.reservedBy;
 
   res.json({ success: true, data: item });
 };
