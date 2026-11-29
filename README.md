@@ -57,11 +57,13 @@ ShareHarvest/
 
 ## Local Setup Instructions
 
+**Prerequisites:** Node.js 22 or later and npm. The backend uses Node.js's built-in watch mode for local development.
+
 ### 1. Backend Setup
 
 ```bash
 cd backend
-npm install
+npm ci
 ```
 
 Create a `.env` file inside `backend/` (using `backend/.env.example` as a guide):
@@ -91,7 +93,7 @@ Open a new terminal window:
 
 ```bash
 cd frontend
-npm install
+npm ci
 ```
 
 Create a `.env` file inside `frontend/` (using `frontend/.env.example` as a guide):
