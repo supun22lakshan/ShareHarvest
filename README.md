@@ -15,7 +15,7 @@ ShareHarvest is a full-stack MERN web application that connects food providers (
 - **Create & Edit Listings:** Full frontend and backend validation (Sri Lankan phone number validation, future pickup timestamps, quantity & category checks).
 - **Search & Multi-Filter Discovery:** Instant keyword search alongside category, location, and status filtering.
 - **Enforced Status Lifecycle:** Strict `AVAILABLE → RESERVED → COLLECTED` workflow with automatic pickup-expiration detection.
-- **Provider Management Dashboard:** Summary metrics and quick actions to view, edit, mark collected, or delete listings.
+- **Provider Management Dashboard:** Summary metrics and quick actions to view listings, edit or delete available listings, and mark reserved donations as collected. Reserved and collected records are protected from edits/deletion.
 - **Role-Based Authentication:** Provider and recipient registration, secure password hashing, signed sessions, and protected API actions.
 - **Ownership & Privacy Controls:** Providers manage only their own listings; provider contact details are withheld from public listing responses.
 - **Provider Safety Reports:** Recipient accounts can report a provider; three distinct reports trigger temporary suspension pending ADMIN review. Permanent bans require at least three reports and an administrator decision.
