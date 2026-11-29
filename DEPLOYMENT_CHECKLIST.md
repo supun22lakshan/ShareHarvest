@@ -17,7 +17,8 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - Required environment variables:
   - `MONGO_URI`: private MongoDB connection string
   - `JWT_SECRET`: private random value with at least 32 characters
-  - `CLIENT_URL`: exact production Vercel origin
+  - `CLIENT_URL`: exact frontend origin for this service (production URL on the production service; stable preview URL on the staging service)
+  - `ALLOWED_ORIGINS`: optional comma-separated additional preview origins
   - `NODE_ENV`: `production`
 - [ ] Verify the service starts only after MongoDB connects and the rate-limit TTL index is ensured.
 - [ ] Verify `/api/health` returns a successful response after deployment.
@@ -27,10 +28,10 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - Framework: Vite
 - Build command: `npm run build`
 - Output directory: `dist`
-- Required environment variable:
-  - `VITE_API_URL`: `/api` (Vercel proxies this path to the Render backend)
+- Vercel config: `frontend/vercel.js` (selects the backend using `VERCEL_ENV`)
 - [ ] Confirm Vercel's **Automatically expose System Environment Variables** option is enabled so `VERCEL_ENV` is available.
 - [ ] Confirm Preview deployments route to the staging Render API and Production deployments route to the production Render API.
+- [ ] Confirm the staging Render service allows the stable Vercel preview origin through `CLIENT_URL` or `ALLOWED_ORIGINS`.
 - [ ] Confirm the SPA fallback rewrite is active after deployment.
 - [ ] Confirm Render's `CLIENT_URL` exactly matches the deployed frontend origin.
 
@@ -44,11 +45,14 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - [x] Login rate limit: 10 attempts per IP per 15 minutes.
 - [x] Registration rate limit: 5 attempts per IP per hour.
 - [x] MongoDB-backed shared rate-limit counters and TTL index creation at startup.
-- [x] CI backend tests, syntax checks, and frontend production build.
+- [x] CI backend and frontend tests, JavaScript/config syntax checks, moderate-and-higher dependency audits, and frontend production build.
 - [x] HttpOnly session cookie, Secure flag in production, SameSite=Lax, same-origin validation for state-changing browser requests, and Vercel same-origin `/api` proxy.
 - [ ] Provider identity/verification process (admin report moderation exists, but identity verification is not implemented).
 - [x] Fraud reporting workflow: unique recipient accounts can report a provider once; three distinct reports trigger temporary suspension pending admin review; only an ADMIN account can confirm a permanent ban or restore/dismiss the provider.
-- [x] Legacy donations without `providerId` remain visible but are clearly marked and cannot be reserved or reported until linked to a real provider account; this prevents orphaned reservations.\n- [ ] Full ownership reconciliation/migration for legacy donations, with a verified backup and evidence-based provider mapping.
+- [x] Legacy donations without `providerId` remain visible but are clearly marked and cannot be reserved or reported until linked to a real provider account; this prevents orphaned reservations.
+- [ ] Full ownership reconciliation/migration for legacy donations, with a verified backup and evidence-based provider mapping.
+- [x] Sri Lanka local date-time inputs are converted to UTC, with automated timezone regression tests.
+- [x] Reserved and collected donation records are protected from edits/deletion, with controller tests for ownership and status conditions.
 - [ ] Full API integration tests against an isolated test database. Current controller unit tests cover the three-report threshold and duplicate-report rejection.
 - [ ] Real-browser end-to-end checks on desktop and mobile.
 - [ ] Manual verification of CORS, login/register, logout, role access, donation create/edit/delete, reservation, collection, contact privacy, and expiry behavior on a staging deployment.
