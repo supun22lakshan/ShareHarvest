@@ -7,7 +7,7 @@ export default function DonationForm({ initialValues, submitText, submitting, se
 
   const updateValue = (event) => {
     const { name, value } = event.target;
-    const nextValue = name === "contactNumber" ? value.replace(/\\D/g, "").slice(0, 10) : value;
+    const nextValue = name === "contactNumber" ? value.replace(/\D/g, "").slice(0, 10) : value;
     setValues((current) => ({ ...current, [name]: nextValue }));
     if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
   };
