@@ -49,7 +49,8 @@ export default function DonationDetails() {
           <section className="details-section"><h2>Donation details</h2><div className="detail-list">
             <div><span>◫</span><p><small>Quantity</small><strong>{donation.quantity} {donation.quantityUnit}</strong></p></div>
             <div><span>⌖</span><p><small>Pickup location</small><strong>{donation.location}</strong></p></div>
-            <div><span>◷</span><p><small>Available until</small><strong>{formatDate(donation.availableUntil)}</strong></p></div>
+            <div><span>◷</span><p><small>Pickup available until</small><strong>{formatDate(donation.availableUntil)}</strong></p></div>
+            <div><span>⌛</span><p><small>Food expiry</small><strong>{formatDate(donation.expiresAt || donation.availableUntil)}</strong></p></div>
             <div><span>☎</span><p><small>Contact number</small><strong>{donation.contactNumber}</strong></p></div>
             <div><span>▣</span><p><small>Date posted</small><strong>{formatDate(donation.createdAt)}</strong></p></div>
             <div><span>●</span><p><small>Current status</small><strong>{donation.status}</strong></p></div>
