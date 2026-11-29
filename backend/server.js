@@ -8,6 +8,7 @@ const reportRoutes = require("./routes/reportRoutes");
 const ProviderReport = require("./models/ProviderReport");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const RateLimitCounter = require("./models/RateLimitCounter");
+const verifySameOrigin = require("./middleware/verifySameOrigin");
 
 const app = express();
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -25,7 +26,9 @@ app.use(cors({
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
     return callback(Object.assign(new Error("Origin is not allowed by CORS."), { status: 403 }));
   },
+  credentials: true,
 }));
+app.use(verifySameOrigin);
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/api/health", (req, res) => res.json({ success: true, message: "ShareHarvest API is running." }));
