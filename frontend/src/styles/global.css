@@ -270,3 +270,36 @@ main { flex: 1; }
   .auth-aside-footer { display: none; }
   .auth-layout > .auth-card { padding: 30px 25px; }
 }
+
+
+/* Provider reporting and administrator moderation */
+.provider-report-card { grid-column: 1 / 2; padding: 28px; }
+.provider-report-card p { color: var(--muted); }
+.provider-report-card form { display: grid; gap: 10px; }
+.provider-report-card label { margin-top: 7px; font-size: .82rem; font-weight: 750; }
+.provider-report-card select, .provider-report-card textarea { width: 100%; padding: 12px; border: 1px solid #cfd8cf; border-radius: 10px; background: #fff; color: var(--text); }
+.provider-report-card textarea { resize: vertical; }
+.admin-review-content { padding-top: 38px; padding-bottom: 90px; }
+.admin-review-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+.admin-review-heading h2 { margin-bottom: 6px; color: var(--primary); }
+.admin-review-heading p { margin: 0; color: var(--muted); }
+.admin-report-list { display: grid; gap: 18px; }
+.admin-report-card { padding: 24px; border: 1px solid #e0e8e0; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+.admin-report-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+.admin-report-top .eyebrow { margin-bottom: 6px; }
+.admin-report-top h3 { margin: 0 0 3px; color: var(--primary); font-size: 1.25rem; }
+.admin-report-top p { margin: 0; color: var(--muted); font-size: .82rem; }
+.admin-account-status { padding: 5px 10px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: .68rem; font-weight: 850; }
+.admin-account-status.suspended { background: #fef3c7; color: #92400e; }
+.admin-account-status.banned { background: #fee2e2; color: #991b1b; }
+.admin-report-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; padding: 13px; border-radius: 10px; background: #f7faf7; color: var(--muted); font-size: .77rem; }
+.admin-report-meta strong { color: var(--text); }
+.admin-report-details { margin: 16px 0 0; padding: 13px; border-left: 3px solid var(--amber); background: #fffbeb; color: #475569; font-size: .86rem; white-space: pre-wrap; }
+.admin-report-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+@media (max-width: 600px) {
+  .provider-report-card { grid-column: auto; }
+  .admin-review-heading { align-items: flex-start; flex-direction: column; }
+  .admin-report-top { flex-direction: column; }
+  .admin-report-actions { flex-direction: column; }
+  .admin-report-actions .button { width: 100%; }
+}
