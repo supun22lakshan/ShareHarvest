@@ -41,7 +41,7 @@ export default function ManageDonations() {
 
   return (
     <div className="page manage-page">
-      <section className="page-header green-header compact"><div className="container header-with-action"><div><span className="eyebrow light">For food providers</span><h1>Manage Donations</h1><p>View and manage surplus food listings.</p></div><Link className="button button-light" to="/donate">+ New Donation</Link></div></section>
+      <section className="page-header green-header compact"><div className="container header-with-action"><div><span className="eyebrow light">For food providers</span><h1>Manage Donations</h1><p>View and manage surplus food listings.</p></div><div className="manage-header-visual"><img src="https://images.unsplash.com/photo-1593113646773-028c64a8f1b8?auto=format&fit=crop&w=700&q=85" alt="Community volunteers preparing food donation boxes" /><span>Every listing can make a difference</span></div><Link className="button button-light" to="/donate">+ New Donation</Link></div></section>
       <div className="container manage-content">
         {message && <div className="message success-message" role="status">✓ {message}</div>}
         {error && <div className="message error-message" role="alert">{error}</div>}
