@@ -80,6 +80,11 @@ const getDonations = async (req, res) => {
   res.json({ success: true, data: donations });
 };
 
+const getMyDonations = async (req, res) => {
+  const donations = await Donation.find({ providerId: req.user._id }).sort({ createdAt: -1 });
+  res.json({ success: true, data: donations });
+};
+
 const getDonationStats = async (req, res) => {
   const [summary] = await Donation.aggregate([
     {
@@ -116,6 +121,8 @@ const createDonation = async (req, res) => {
   if (validationMessage) return res.status(400).json({ success: false, message: validationMessage });
 
   const data = Object.fromEntries(EDITABLE_FIELDS.map((field) => [field, req.body[field]]));
+  data.providerId = req.user._id;
+  data.providerName = req.user.name;
   
   const donation = await Donation.create(data);
   res.status(201).json({ success: true, message: "Donation created successfully.", data: donation });
@@ -127,6 +134,9 @@ const updateDonation = async (req, res) => {
   }
   const donation = await Donation.findById(req.params.id);
   if (!donation) return res.status(404).json({ success: false, message: "Donation not found." });
+  if (!donation.providerId || String(donation.providerId) !== String(req.user._id)) {
+    return res.status(403).json({ success: false, message: "You can only edit donations created by your account." });
+  }
 
   if (Object.keys(req.body || {}).some((field) => !EDITABLE_FIELDS.includes(field))) return res.status(400).json({ success: false, message: "Request contains unsupported fields." });
   const nextValues = Object.fromEntries(EDITABLE_FIELDS.map((field) => [field, req.body[field] ?? donation[field]]));
@@ -146,13 +156,22 @@ const deleteDonation = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(404).json({ success: false, message: "Donation not found." });
   }
-  const donation = await Donation.findByIdAndDelete(req.params.id);
-  if (!donation) return res.status(404).json({ success: false, message: "Donation not found." });
+  const donation = await Donation.findOneAndDelete({ _id: req.params.id, providerId: req.user._id });
+  if (!donation) {
+    const exists = await Donation.exists({ _id: req.params.id });
+    return res.status(exists ? 403 : 404).json({ success: false, message: exists ? "You can only delete donations created by your account." : "Donation not found." });
+  }
   res.json({ success: true, message: "Donation deleted successfully." });
 };
 
 const updateDonationStatus = async (req, res) => {
   const { status } = req.body;
+  if (status === "RESERVED" && req.user.role !== "RECIPIENT") {
+    return res.status(403).json({ success: false, message: "Only recipient accounts can reserve donations." });
+  }
+  if (status === "COLLECTED" && req.user.role !== "PROVIDER") {
+    return res.status(403).json({ success: false, message: "Only food providers can mark donations as collected." });
+  }
 
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(404).json({ success: false, message: "Donation not found." });
@@ -176,6 +195,7 @@ const updateDonationStatus = async (req, res) => {
   const filter = {
     _id: req.params.id,
     status: allowedPreviousStatus,
+    ...(status === "COLLECTED" ? { providerId: req.user._id } : {}),
   };
 
   if (status === "RESERVED") {
@@ -221,6 +241,7 @@ const updateDonationStatus = async (req, res) => {
 
 module.exports = {
   getDonations,
+  getMyDonations,
   getDonationStats,
   getDonationById,
   createDonation,
