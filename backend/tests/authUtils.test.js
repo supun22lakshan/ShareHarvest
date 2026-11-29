@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 const { hashPassword, verifyPassword } = require("../utils/passwords");
 const { signToken, verifyToken } = require("../utils/tokens");
+const createRateLimiter = require("../middleware/rateLimiter");
 
 const TEST_SECRET = "shareharvest-test-secret-at-least-32-characters-long";
 
@@ -48,4 +49,81 @@ test("expired access tokens are rejected", () => {
   const signature = crypto.createHmac("sha256", TEST_SECRET).update(input).digest("base64url");
 
   assert.throws(() => verifyToken(`${input}.${signature}`), /Expired or invalid token/);
+});
+
+test("rate limiter permits requests up to the configured limit", async () => {
+  const counts = new Map();
+  const model = {
+    findOneAndUpdate: (filter) => ({
+      lean: async () => {
+        const count = (counts.get(filter._id) || 0) + 1;
+        counts.set(filter._id, count);
+        return { count };
+      },
+    }),
+  };
+  const limiter = createRateLimiter({
+    scope: "test-login",
+    limit: 2,
+    windowMs: 60_000,
+    model,
+    now: () => 120_000,
+    secret: () => TEST_SECRET,
+  });
+  const makeResponse = () => ({
+    statusCode: 200,
+    headers: {},
+    status(code) { this.statusCode = code; return this; },
+    set(name, value) { this.headers[name] = value; return this; },
+    json(body) { this.body = body; return this; },
+  });
+  const request = { ip: "192.0.2.10", socket: {} };
+
+  let nextCalls = 0;
+  await limiter(request, makeResponse(), () => { nextCalls += 1; });
+  await limiter(request, makeResponse(), () => { nextCalls += 1; });
+  const blocked = makeResponse();
+  await limiter(request, blocked, () => { nextCalls += 1; });
+
+  assert.equal(nextCalls, 2);
+  assert.equal(blocked.statusCode, 429);
+  assert.ok(Number(blocked.headers["Retry-After"]) > 0);
+});
+
+test("rate limiter starts a separate counter for a new time window", async () => {
+  const counts = new Map();
+  const model = {
+    findOneAndUpdate: (filter) => ({
+      lean: async () => {
+        const count = (counts.get(filter._id) || 0) + 1;
+        counts.set(filter._id, count);
+        return { count };
+      },
+    }),
+  };
+  let currentTime = 60_000;
+  const limiter = createRateLimiter({
+    scope: "test-register",
+    limit: 1,
+    windowMs: 60_000,
+    model,
+    now: () => currentTime,
+    secret: () => TEST_SECRET,
+  });
+  const makeResponse = () => ({
+    statusCode: 200,
+    status(code) { this.statusCode = code; return this; },
+    set() { return this; },
+    json(body) { this.body = body; return this; },
+  });
+  const request = { ip: "192.0.2.11", socket: {} };
+
+  await limiter(request, makeResponse(), () => {});
+  currentTime = 120_000;
+  const nextWindow = makeResponse();
+  let passed = false;
+  await limiter(request, nextWindow, () => { passed = true; });
+
+  assert.equal(passed, true);
+  assert.equal(nextWindow.statusCode, 200);
 });
