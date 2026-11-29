@@ -28,7 +28,7 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 - Framework: Vite
 - Build command: `npm run build`
 - Output directory: `dist`
-- Vercel config: `frontend/vercel.js` (selects the backend using `VERCEL_ENV`)
+- Vercel config: `frontend/vercel.ts` (selects the backend using `VERCEL_ENV`)
 - [ ] Confirm Vercel's **Automatically expose System Environment Variables** option is enabled so `VERCEL_ENV` is available.
 - [ ] Confirm Preview deployments route to the staging Render API and Production deployments route to the production Render API.
 - [ ] Confirm the staging Render service allows the stable Vercel preview origin through `CLIENT_URL` or `ALLOWED_ORIGINS`.
