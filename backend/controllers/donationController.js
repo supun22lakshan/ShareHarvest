@@ -156,6 +156,9 @@ const updateDonation = async (req, res) => {
   if (!donation.providerId || String(donation.providerId) !== String(req.user._id)) {
     return res.status(403).json({ success: false, message: "You can only edit donations created by your account." });
   }
+  if (donation.status !== "AVAILABLE") {
+    return res.status(409).json({ success: false, message: "Reserved or collected donations cannot be edited." });
+  }
 
   if (Object.keys(req.body || {}).some((field) => !EDITABLE_FIELDS.includes(field))) return res.status(400).json({ success: false, message: "Request contains unsupported fields." });
   const nextValues = Object.fromEntries(EDITABLE_FIELDS.map((field) => [field, req.body[field] ?? donation[field]]));
@@ -163,23 +166,52 @@ const updateDonation = async (req, res) => {
   const validationMessage = validateDonation(nextValues);
   if (validationMessage) return res.status(400).json({ success: false, message: validationMessage });
 
-  EDITABLE_FIELDS.forEach((field) => {
-    if (field !== "providerName" && req.body[field] !== undefined) donation[field] = req.body[field];
-  });
-  donation.providerName = req.user.name;
-  
-  await donation.save();
-  res.json({ success: true, message: "Donation updated successfully.", data: donation });
+  const updates = Object.fromEntries(
+    EDITABLE_FIELDS
+      .filter((field) => field !== "providerName" && req.body[field] !== undefined)
+      .map((field) => [field, req.body[field]])
+  );
+  updates.providerName = req.user.name;
+
+  // The status condition makes editing atomic with reservation: a listing
+  // cannot be changed after a recipient reserves it in a concurrent request.
+  const updatedDonation = await Donation.findOneAndUpdate(
+    { _id: req.params.id, providerId: req.user._id, status: "AVAILABLE" },
+    { $set: updates },
+    { new: true, runValidators: true }
+  );
+
+  if (!updatedDonation) {
+    const latestDonation = await Donation.findById(req.params.id);
+    if (!latestDonation) return res.status(404).json({ success: false, message: "Donation not found." });
+    if (!latestDonation.providerId || String(latestDonation.providerId) !== String(req.user._id)) {
+      return res.status(403).json({ success: false, message: "You can only edit donations created by your account." });
+    }
+    return res.status(409).json({ success: false, message: "This donation is no longer available for editing." });
+  }
+
+  res.json({ success: true, message: "Donation updated successfully.", data: updatedDonation });
 };
 
 const deleteDonation = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(404).json({ success: false, message: "Donation not found." });
   }
-  const donation = await Donation.findOneAndDelete({ _id: req.params.id, providerId: req.user._id });
+  const donation = await Donation.findOneAndDelete({
+    _id: req.params.id,
+    providerId: req.user._id,
+    status: "AVAILABLE",
+  });
   if (!donation) {
-    const exists = await Donation.exists({ _id: req.params.id });
-    return res.status(exists ? 403 : 404).json({ success: false, message: exists ? "You can only delete donations created by your account." : "Donation not found." });
+    const existing = await Donation.findById(req.params.id);
+    if (!existing) return res.status(404).json({ success: false, message: "Donation not found." });
+    if (!existing.providerId || String(existing.providerId) !== String(req.user._id)) {
+      return res.status(403).json({ success: false, message: "You can only delete donations created by your account." });
+    }
+    return res.status(409).json({
+      success: false,
+      message: "Reserved or collected donations cannot be deleted, so pickup and impact records are preserved.",
+    });
   }
   res.json({ success: true, message: "Donation deleted successfully." });
 };
