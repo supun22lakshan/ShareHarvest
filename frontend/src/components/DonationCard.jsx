@@ -19,7 +19,8 @@ export default function DonationCard({ donation }) {
       <div className="donation-meta">
         <span><b aria-hidden="true">◫</b> {donation.quantity} {donation.quantityUnit}</span>
         <span><b aria-hidden="true">⌖</b> {donation.location}</span>
-        <span className="meta-wide"><b aria-hidden="true">◷</b> Available until {formatDate(donation.availableUntil)}</span>
+        <span className="meta-wide"><b aria-hidden="true">◷</b> Pickup until {formatDate(donation.availableUntil)}</span>
+        <span className="meta-wide"><b aria-hidden="true">⌛</b> Expires {formatDate(donation.expiresAt || donation.availableUntil)}</span>
       </div>
       <Link className="button button-card" to={`/donations/${donation._id}`}>View Details <span aria-hidden="true">→</span></Link>
     </article>
