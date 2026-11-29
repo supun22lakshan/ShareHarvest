@@ -64,3 +64,10 @@ test("duplicate reporter is rejected without creating another report", async () 
     assert.match(res.body.message, /already submitted/i);
   });
 });
+
+test("provider reports enforce one report per reporter and provider", () => {
+  const indexes = ProviderReport.schema.indexes();
+  assert.ok(indexes.some(([keys, options]) =>
+    keys.providerId === 1 && keys.reporterId === 1 && options.unique === true
+  ));
+});
