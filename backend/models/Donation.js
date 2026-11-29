@@ -22,6 +22,7 @@ const donationSchema = new mongoose.Schema(
     location: { type: String, required: true, trim: true },
     contactNumber: { type: String, required: true, trim: true },
     availableUntil: { type: Date, required: true },
+    expiresAt: { type: Date, required: true },
     description: { type: String, required: true, trim: true, maxlength: 300 },
     status: { type: String, enum: STATUSES, default: "AVAILABLE" },
   },
