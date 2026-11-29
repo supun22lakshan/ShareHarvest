@@ -3,33 +3,29 @@ const express = require("express");
 const cors = require("cors");
 const connectDatabase = require("./config/db");
 const donationRoutes = require("./routes/donationRoutes");
+const authRoutes = require("./routes/authRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
 const port = process.env.PORT || 5001;
 const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:5173"].filter(Boolean);
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-      return callback(Object.assign(new Error("Origin is not allowed by CORS."), { status: 403 }));
-    },
-  })
-);
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(Object.assign(new Error("Origin is not allowed by CORS."), { status: 403 }));
+  },
+}));
 app.use(express.json({ limit: "100kb" }));
 
-app.get("/api/health", (req, res) => {
-  res.json({ success: true, message: "ShareHarvest API is running." });
-});
+app.get("/api/health", (req, res) => res.json({ success: true, message: "ShareHarvest API is running." }));
+app.use("/api/auth", authRoutes);
 app.use("/api/donations", donationRoutes);
 app.use((req, res) => res.status(404).json({ success: false, message: "API route not found." }));
 app.use(errorMiddleware);
 
 connectDatabase()
-  .then(() => {
-    app.listen(port, () => console.log(`ShareHarvest API listening on port ${port}`));
-  })
+  .then(() => app.listen(port, () => console.log(`ShareHarvest API listening on port ${port}`)))
   .catch((error) => {
     console.error(`Database connection failed: ${error.message}`);
     process.exit(1);
