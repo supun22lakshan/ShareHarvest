@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import ConfirmDialog from "../components/ConfirmDialog";
 import LoadingSpinner from "../components/LoadingSpinner";
 import StatusBadge from "../components/StatusBadge";
@@ -8,6 +9,7 @@ import { formatDate, getCategoryIcon, isExpired } from "../utils/helpers";
 
 export default function DonationDetails() {
   const { id } = useParams();
+  const { user } = useAuth();
   const location = useLocation();
   const [donation, setDonation] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -58,7 +60,9 @@ export default function DonationDetails() {
         </article>
         <aside className="reservation-card">
           <div className="reservation-icon" aria-hidden="true">{donation.status === "AVAILABLE" && !expired ? "🤝" : donation.status === "RESERVED" ? "◷" : "✓"}</div>
-          {donation.status === "AVAILABLE" && !expired && <><h2>Ready to collect this food?</h2><p>Reserve the listing so the provider knows someone is planning to collect it.</p><button className="button button-primary button-block button-large" onClick={() => setDialogOpen(true)}>Reserve This Donation</button><small>No payment is required through ShareHarvest.</small></>}
+          {donation.status === "AVAILABLE" && !expired && user?.role === "RECIPIENT" && <><h2>Ready to collect this food?</h2><p>Reserve the listing so the provider knows someone is planning to collect it.</p><button className="button button-primary button-block button-large" onClick={() => setDialogOpen(true)}>Reserve This Donation</button><small>No payment is required through ShareHarvest.</small></>}
+          {donation.status === "AVAILABLE" && !expired && !user && <><h2>Want to reserve this food?</h2><p>Create a recipient account or log in to reserve this listing.</p><Link className="button button-primary button-block button-large" to="/login" state={{ from: { pathname: location.pathname } }}>Log in to Reserve</Link><small>New here? <Link to="/register">Create an account</Link>.</small></>}
+          {donation.status === "AVAILABLE" && !expired && user?.role === "PROVIDER" && <><h2>Available for recipients</h2><p>Only recipient accounts can reserve food listings.</p><Link className="button button-secondary button-block" to="/manage">Manage your donations</Link></>}
           {expired && <><h2>Pickup time has passed.</h2><p>This listing can no longer be reserved. Browse other available donations instead.</p><button className="button button-disabled button-block" disabled>Reservation unavailable</button></>}
           {donation.status === "RESERVED" && <><h2>This donation has already been reserved.</h2><p>Another recipient is arranging to collect this listing.</p><Link className="button button-secondary button-block" to="/donations">Find Other Food</Link></>}
           {donation.status === "COLLECTED" && <><h2>This donation has been collected.</h2><p>The provider has confirmed that pickup is complete.</p><Link className="button button-secondary button-block" to="/donations">Browse Donations</Link></>}
