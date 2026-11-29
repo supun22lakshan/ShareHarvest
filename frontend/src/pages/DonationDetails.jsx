@@ -24,7 +24,15 @@ export default function DonationDetails() {
   const [reportSubmitted, setReportSubmitted] = useState(false);
 
   useEffect(() => {
-    getDonationById(id).then(({ data }) => setDonation(data.data)).catch((err) => setError(getApiError(err, "Donation not found."))).finally(() => setLoading(false));
+    let active = true;
+    setLoading(true);
+    setDonation(null);
+    setError("");
+    getDonationById(id)
+      .then(({ data }) => { if (active) setDonation(data.data); })
+      .catch((err) => { if (active) setError(getApiError(err, "Donation not found.")); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [id]);
 
   const submitProviderReport = async (event) => {
