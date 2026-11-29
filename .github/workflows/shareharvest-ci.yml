@@ -55,7 +55,7 @@ jobs:
 
       - name: Check Vercel configuration syntax
         working-directory: frontend
-        run: node --check vercel.js
+        run: npx esbuild vercel.ts --format=esm --platform=node --outfile=/tmp/vercel-config-check.mjs
 
       - name: Build frontend
         working-directory: frontend
