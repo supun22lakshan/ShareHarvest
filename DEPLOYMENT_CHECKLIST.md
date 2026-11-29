@@ -60,7 +60,14 @@ This checklist is for the `feature/user-authentication` branch. It does not auth
 5. Do not migrate or delete legacy donations without a verified backup and an ownership decision.
 6. Do not describe the application as fully production-ready until the unchecked security, moderation, migration, and end-to-end test items are completed.
 
-## Administrator provisioning\n\n- ADMIN is not available through public registration.\n- Create the first administrator using the one-time `npm run admin:create` command from the backend directory with `MONGO_URI`, `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD` supplied privately as temporary environment variables.\n- Use a unique password of at least 14 characters. Do not place administrator credentials in source control, chat, deployment logs, or frontend environment variables. Remove temporary ADMIN_* values after provisioning.\n- The administrator signs in through the normal login page and is redirected to `/admin/reports`.\n\n## Release sequence
+## Administrator provisioning
+
+- ADMIN is not available through public registration.
+- Create the first administrator using the one-time `npm run admin:create` command from the backend directory with `MONGO_URI`, `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD` supplied privately as temporary environment variables.
+- Use a unique password of at least 14 characters. Do not place administrator credentials in source control, chat, deployment logs, or frontend environment variables. Remove temporary ADMIN_* values after provisioning.
+- The administrator signs in through the normal login page and is redirected to `/admin/reports`.
+
+## Release sequence
 
 1. Finish the unchecked application and security work on this development branch.
 2. Confirm the latest GitHub Actions run is green for the exact branch head.
