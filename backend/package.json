@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "seed": "node seed/seedDonations.js"
+    "seed": "node seed/seedDonations.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18"
