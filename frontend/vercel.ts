@@ -1,22 +1,28 @@
-const productionApi = "https://shareharvest-891e.onrender.com";
-const previewApi = "https://shareharvest-staging-api.onrender.com";
-
-// Vercel exposes VERCEL_ENV during configuration/build when system
-// environment variables are enabled for the project. Fail closed to staging
-// for local, preview, or unknown environments; only production uses live API.
-const apiOrigin = process.env.VERCEL_ENV === "production"
-  ? productionApi
-  : previewApi;
+// Vercel evaluates this configuration at build time.
+// Preview and non-production deployments use the isolated staging API.
+// Only Production deployments are routed to the production API.
+const rewrites = process.env.VERCEL_ENV === "production"
+  ? [
+      {
+        source: "/api/:path*",
+        destination: "https://shareharvest-891e.onrender.com/api/:path*",
+      },
+      {
+        source: "/(.*)",
+        destination: "/index.html",
+      },
+    ]
+  : [
+      {
+        source: "/api/:path*",
+        destination: "https://shareharvest-staging-api.onrender.com/api/:path*",
+      },
+      {
+        source: "/(.*)",
+        destination: "/index.html",
+      },
+    ];
 
 export const config = {
-  rewrites: [
-    {
-      source: "/api/:path*",
-      destination: `${apiOrigin}/api/:path*`,
-    },
-    {
-      source: "/(.*)",
-      destination: "/index.html",
-    },
-  ],
+  rewrites,
 };
