@@ -24,7 +24,8 @@ export default function Donations() {
     const term = filters.search.trim().toLowerCase();
     return donations.filter((item) => {
       const matchesSearch = !term || [item.foodName, item.providerName, item.location].some((value) => value.toLowerCase().includes(term));
-      return matchesSearch && (filters.category === "All" || item.category === filters.category) && (filters.location === "All" || item.location === filters.location) && (filters.status === "All" || item.status === filters.status);
+      const isCurrentlyAvailable = item.status !== "AVAILABLE" || (new Date(item.availableUntil) > new Date() && (!item.expiresAt || new Date(item.expiresAt) > new Date()));
+      return isCurrentlyAvailable && matchesSearch && (filters.category === "All" || item.category === filters.category) && (filters.location === "All" || item.location.toLowerCase().includes(filters.location.toLowerCase())) && (filters.status === "All" || item.status === filters.status);
     });
   }, [donations, filters]);
 

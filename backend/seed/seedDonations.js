@@ -17,14 +17,36 @@ const donations = [
 
 const seed = async () => {
   try {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Demo seeding is disabled in production.");
+    }
+
+    if (process.env.SEED_DEMO_DATA !== "true") {
+      throw new Error(
+        'Demo seeding is disabled by default. Set SEED_DEMO_DATA="true" only for an approved, non-production development database.'
+      );
+    }
+
     await connectDatabase();
-    await Donation.deleteMany({});
+
+    const existingCount = await Donation.countDocuments();
+    if (existingCount > 0) {
+      throw new Error(
+        `Refusing to seed: the donations collection already contains ${existingCount} record(s). No existing data was changed.`
+      );
+    }
+
     await Donation.insertMany(donations);
-    console.log(`Seeded ${donations.length} fictional donations.`);
-    process.exit(0);
+    console.log(`Seeded ${donations.length} fictional donations into an empty development collection.`);
+    process.exitCode = 0;
   } catch (error) {
-    console.error(`Seed failed: ${error.message}`);
-    process.exit(1);
+    console.error(`Seed failed safely: ${error.message}`);
+    process.exitCode = 1;
+  } finally {
+    const mongoose = require("mongoose");
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.connection.close();
+    }
   }
 };
 

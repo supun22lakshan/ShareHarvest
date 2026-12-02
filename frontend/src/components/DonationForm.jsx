@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CATEGORIES, QUANTITY_UNITS, validateDonationForm } from "../utils/helpers";
+import { CATEGORIES, QUANTITY_UNITS, toDateTimeLocal, toIsoDateTime, validateDonationForm } from "../utils/helpers";
 
 export default function DonationForm({ initialValues, submitText, submitting, serverError, onSubmit, onCancel }) {
   const [values, setValues] = useState(initialValues);
@@ -7,7 +7,8 @@ export default function DonationForm({ initialValues, submitText, submitting, se
 
   const updateValue = (event) => {
     const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
+    const nextValue = name === "contactNumber" ? value.replace(/\D/g, "").slice(0, 10) : value;
+    setValues((current) => ({ ...current, [name]: nextValue }));
     if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
   };
 
@@ -19,7 +20,12 @@ export default function DonationForm({ initialValues, submitText, submitting, se
       document.querySelector(`[name="${Object.keys(nextErrors)[0]}"]`)?.focus();
       return;
     }
-    onSubmit({ ...values, quantity: Number(values.quantity) });
+    onSubmit({
+      ...values,
+      quantity: Number(values.quantity),
+      availableUntil: toIsoDateTime(values.availableUntil),
+      expiresAt: toIsoDateTime(values.expiresAt),
+    });
   };
 
   const field = (name, label, control) => (
@@ -35,8 +41,8 @@ export default function DonationForm({ initialValues, submitText, submitting, se
       {serverError && <div className="message error-message" role="alert">{serverError}</div>}
       <div className="form-section-heading"><span>1</span><div><h2>Provider details</h2><p>Who is sharing this surplus food?</p></div></div>
       <div className="form-grid">
-        {field("providerName", "Food Provider / Business Name", <input id="providerName" name="providerName" value={values.providerName} onChange={updateValue} placeholder="e.g. Green Leaf Restaurant" aria-describedby={errors.providerName ? "providerName-error" : undefined} />)}
-        {field("contactNumber", "Contact Number", <input id="contactNumber" name="contactNumber" value={values.contactNumber} onChange={updateValue} placeholder="0712345678" inputMode="tel" aria-describedby={errors.contactNumber ? "contactNumber-error" : undefined} />)}
+        {field("providerName", "Provider Account Name", <input id="providerName" name="providerName" value={values.providerName} readOnly aria-readonly="true" />)}
+        {field("contactNumber", "Contact Number", <input id="contactNumber" name="contactNumber" type="tel" inputMode="numeric" pattern="07[0-9]{8}" maxLength={10} value={values.contactNumber} onChange={updateValue} placeholder="0712345678" aria-describedby={errors.contactNumber ? "contactNumber-error" : undefined} />)}
       </div>
       <div className="form-section-heading"><span>2</span><div><h2>Food details</h2><p>Tell recipients what is available.</p></div></div>
       <div className="form-grid">
@@ -48,14 +54,15 @@ export default function DonationForm({ initialValues, submitText, submitting, se
       <div className="form-section-heading"><span>3</span><div><h2>Pickup details</h2><p>Help recipients plan a timely collection.</p></div></div>
       <div className="form-grid">
         {field("location", "Pickup Location", <input id="location" name="location" value={values.location} onChange={updateValue} placeholder="e.g. Colombo" />)}
-        {field("availableUntil", "Available Until", <input id="availableUntil" name="availableUntil" type="datetime-local" min={new Date().toISOString().slice(0, 16)} value={values.availableUntil} onChange={updateValue}/>)}
+        {field("availableUntil", "Available Until", <input id="availableUntil" name="availableUntil" type="datetime-local" min={toDateTimeLocal(new Date())} value={values.availableUntil} onChange={updateValue}/>)}
+        {field("expiresAt", "Food Expiry Date", <input id="expiresAt" name="expiresAt" type="datetime-local" min={toDateTimeLocal(new Date())} value={values.expiresAt} onChange={updateValue}/>)}
         <div className="form-group full-width">
           <label htmlFor="description">Description <span aria-hidden="true">*</span></label>
           <textarea id="description" name="description" rows="5" maxLength="300" value={values.description} onChange={updateValue} placeholder="Describe the surplus food and any useful pickup information." />
           <div className="textarea-footer">{errors.description ? <p className="field-error">{errors.description}</p> : <span />}<span>{values.description.length}/300</span></div>
         </div>
       </div>
-      <div className="form-note"><span aria-hidden="true">ⓘ</span><p>ShareHarvest is a listing and coordination prototype. Providers and recipients should make their own appropriate pickup arrangements.</p></div>
+      <div className="form-note"><span aria-hidden="true">ⓘ</span><p>Enter the actual expiry date for this food. Fresh fruits and vegetables do not all last the same length of time, so do not assume a fixed three-week shelf life. Pickup must finish before expiry.</p></div>
       <div className="form-actions">
         {onCancel && <button className="button button-secondary" type="button" onClick={onCancel} disabled={submitting}>Cancel</button>}
         <button className="button button-primary button-large" type="submit" disabled={submitting}>{submitting ? "Please wait..." : submitText}</button>

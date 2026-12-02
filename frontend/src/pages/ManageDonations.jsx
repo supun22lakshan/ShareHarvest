@@ -4,7 +4,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
 import StatusBadge from "../components/StatusBadge";
-import { deleteDonation, getApiError, getDonations, updateDonationStatus } from "../services/api";
+import { deleteDonation, getApiError, getMyDonations, updateDonationStatus } from "../services/api";
 import { formatDate, isExpired } from "../utils/helpers";
 
 export default function ManageDonations() {
@@ -17,7 +17,7 @@ export default function ManageDonations() {
 
   const load = () => {
     setLoading(true); setError("");
-    getDonations().then(({ data }) => setDonations(data.data)).catch((err) => setError(getApiError(err, "Failed to load donations."))).finally(() => setLoading(false));
+    getMyDonations().then(({ data }) => setDonations(data.data)).catch((err) => setError(getApiError(err, "Failed to load donations."))).finally(() => setLoading(false));
   };
   useEffect(load, []);
 
@@ -41,13 +41,13 @@ export default function ManageDonations() {
 
   return (
     <div className="page manage-page">
-      <section className="page-header green-header compact"><div className="container header-with-action"><div><span className="eyebrow light">For food providers</span><h1>Manage Donations</h1><p>View and manage surplus food listings.</p></div><Link className="button button-light" to="/donate">+ New Donation</Link></div></section>
+      <section className="page-header green-header compact"><div className="container header-with-action"><div><span className="eyebrow light">For food providers</span><h1>Manage Donations</h1><p>View and manage surplus food listings.</p></div><div className="manage-header-visual"><img src="https://images.unsplash.com/photo-1593113646773-028c64a8f1b8?auto=format&fit=crop&w=700&q=85" alt="Community volunteers preparing food donation boxes" /><span>Every listing can make a difference</span></div><Link className="button button-light" to="/donate">+ New Donation</Link></div></section>
       <div className="container manage-content">
         {message && <div className="message success-message" role="status">✓ {message}</div>}
         {error && <div className="message error-message" role="alert">{error}</div>}
         {loading ? <LoadingSpinner label="Loading your donations..." /> : !donations.length ? <EmptyState title="No donations have been posted yet." text="Share your first surplus food listing with the community." actionText="Donate Food" actionTo="/donate" /> : (
           <section>
-            <div className="manage-summary"><div><strong>{donations.length}</strong><span>Total listings</span></div><div><strong>{donations.filter((item) => item.status === "AVAILABLE").length}</strong><span>Available</span></div><div><strong>{donations.filter((item) => item.status === "RESERVED").length}</strong><span>Awaiting pickup</span></div><div><strong>{donations.filter((item) => item.status === "COLLECTED").length}</strong><span>Collected</span></div></div>
+            <div className="manage-summary"><div><strong>{donations.length}</strong><span>Total listings</span></div><div><strong>{donations.filter((item) => item.status === "AVAILABLE" && !isExpired(item)).length}</strong><span>Available</span></div><div><strong>{donations.filter((item) => item.status === "RESERVED").length}</strong><span>Awaiting pickup</span></div><div><strong>{donations.filter((item) => item.status === "COLLECTED").length}</strong><span>Collected</span></div></div>
             <div className="manage-table-wrap">
               <table className="manage-table">
                 <thead><tr><th>Donation</th><th>Quantity</th><th>Location</th><th>Available Until</th><th>Status</th><th>Actions</th></tr></thead>
@@ -57,7 +57,7 @@ export default function ManageDonations() {
                   <td data-label="Location">{donation.location}</td>
                   <td data-label="Available Until">{formatDate(donation.availableUntil)}{isExpired(donation) && <small className="expired-text">Pickup time passed</small>}</td>
                   <td data-label="Status"><StatusBadge status={donation.status} expired={isExpired(donation)} /></td>
-                  <td data-label="Actions"><div className="table-actions"><Link to={`/donations/${donation._id}`} aria-label={`View ${donation.foodName}`}>View</Link><Link to={`/edit/${donation._id}`} aria-label={`Edit ${donation.foodName}`}>Edit</Link>{donation.status === "RESERVED" && <button className="collect-action" onClick={() => setPendingAction({ type: "collect", donation })}>Mark Collected</button>}<button className="delete-action" onClick={() => setPendingAction({ type: "delete", donation })}>Delete</button></div></td>
+                  <td data-label="Actions"><div className="table-actions"><Link to={`/donations/${donation._id}`} aria-label={`View ${donation.foodName}`}>View</Link>{donation.status === "AVAILABLE" && <><Link to={`/edit/${donation._id}`} aria-label={`Edit ${donation.foodName}`}>Edit</Link><button className="delete-action" onClick={() => setPendingAction({ type: "delete", donation })}>Delete</button></>}{donation.status === "RESERVED" && <button className="collect-action" onClick={() => setPendingAction({ type: "collect", donation })}>Mark Collected</button>}</div></td>
                 </tr>)}</tbody>
               </table>
             </div>
